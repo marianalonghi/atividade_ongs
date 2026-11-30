@@ -25,10 +25,15 @@ export async function renderPerfil(app) {
       </div>
       <div class="hero-dots" aria-hidden="true"><span></span><span></span><span></span></div>
     </section>
-
-    <section class="sobre">
-      <h2>Sobre</h2>
+    <section class="galeria">
+      <img src="img/hero-cachorro.jpg" alt="Filhote de cachorro branco deitado na grama">
+      <img src="img/hero-gato.jpg" alt="Gatinho laranja sentado">
+      <img src="img/hero-coelho.jpg" alt="Coelho cinza">
+    </section>
+       <section class="sobre">
+      <img class="sobre-foto" src="img/sobre.jpg" alt="Cachorro e gato dormindo juntos">
       <div>
+        <h2>Sobre</h2>
         <p>A Central Pets tem o propósito de reunir em um único site pedidos de ajuda financeira para tratar animais. Por meio de um cadastro e fornecimento de informações, diversos agentes do bem como ONGs, abrigos, protetores independentes e tutores de animais podem fazer seus pedidos para captar recursos e proporcionar o tratamento que seus animaizinhos precisam.</p>
         <p>Pessoas interessadas em contribuir financeiramente têm a oportunidade de visualizar os pedidos concentrados no mesmo site, facilitando o processo de doação.</p>
       </div>

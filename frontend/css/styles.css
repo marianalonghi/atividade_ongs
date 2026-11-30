@@ -1160,3 +1160,52 @@ body.modal-aberto {
 .detalhe-foto {
   aspect-ratio: 21 / 9;
 }
+/* ===== Fotos da página inicial ===== */
+.galeria {
+  display: grid;
+  gap: 0.8rem;
+  grid-template-columns: repeat(3, 1fr);
+  margin-bottom: 2rem;
+}
+.galeria img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 20px;
+  display: block;
+}
+@media (max-width: 560px) {
+  .galeria {
+    grid-template-columns: 1fr;
+  }
+}
+
+.sobre-foto {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 24px;
+  display: block;
+}
+@media (min-width: 760px) {
+  .sobre {
+    grid-template-columns: 1fr 1.2fr;
+    align-items: center;
+  }
+}
+/* ===== Ajuste da galeria do banner ===== */
+.galeria {
+  grid-template-columns: 1.6fr 1fr 1.3fr;
+}
+.galeria img {
+  aspect-ratio: auto;
+  height: 260px;
+}
+@media (max-width: 560px) {
+  .galeria {
+    grid-template-columns: 1fr;
+  }
+  .galeria img {
+    height: 220px;
+  }
+}
