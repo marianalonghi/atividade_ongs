@@ -11,11 +11,43 @@ export function renderPerfil(app) {
   const atual = getPerfil();
 
   app.innerHTML = `
-    <section class="perfil-hero">
+        <section class="hero">
+      <div>
+        <h1>Pedidos e doações em um só lugar</h1>
+        <p>Reunimos em um único site os pedidos de ajuda financeira para o tratamento de animais.</p>
+        <button class="btn btn-light" type="button" data-ir-perfil>Começar</button>
+      </div>
+      <div class="hero-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+    </section>
+
+    <section class="sobre">
+      <h2>Sobre</h2>
+      <div>
+        <p>A Central Pets tem o propósito de reunir em um único site pedidos de ajuda financeira para tratar animais. Por meio de um cadastro e fornecimento de informações, diversos agentes do bem como ONGs, abrigos, protetores independentes e tutores de animais podem fazer seus pedidos para captar recursos e proporcionar o tratamento que seus animaizinhos precisam.</p>
+        <p>Pessoas interessadas em contribuir financeiramente têm a oportunidade de visualizar os pedidos concentrados no mesmo site, facilitando o processo de doação.</p>
+      </div>
+    </section>
+
+    <section class="como">
+      <h2>Como funciona</h2>
+      <div class="como-grid">
+        <article class="como-card">
+          <h3>Doador</h3>
+          <p>Acesse o site e visualize os cards dos animais que precisam de ajuda.</p>
+          <p>Para doar, cadastre-se clicando em Criar Conta, logo abaixo da área de login e senha. Clique sobre o card do animal para o qual você deseja fazer a doação e siga os passos para pagamento.</p>
+        </article>
+        <article class="como-card">
+          <h3>ONG, abrigo, protetor, tutor</h3>
+          <p>Cadastre-se clicando em Criar Conta, logo abaixo da área de login e senha. Preencha as fichas com as informações da ONG ou de pessoa física (no caso de protetor independente ou tutor).</p>
+          <p>Em seguida, preencha a aba correspondente às informações do animal que precisa de ajuda e pronto! É só publicar!</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="perfil-hero" id="escolher-perfil">
       <h1>Qual perfil você é?</h1>
       <p class="muted">Escolha um perfil para explorar as funcionalidades. Este protótipo não possui login nem cadastro.</p>
     </section>
-
     <div class="perfil-grid">
       ${Object.entries(PERFIS).map(([chave, perfil]) => `
         <button class="perfil-card" type="button" data-perfil="${chave}">
@@ -36,4 +68,10 @@ export function renderPerfil(app) {
       location.hash = `#/${botao.dataset.perfil.toLowerCase()}`;
     });
   });
+  const irPerfil = app.querySelector('[data-ir-perfil]');
+  if (irPerfil) {
+    irPerfil.addEventListener('click', () => {
+      document.getElementById('escolher-perfil').scrollIntoView({ behavior: 'smooth' });
+    });
+  }
 }

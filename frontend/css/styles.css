@@ -991,3 +991,100 @@ body.modal-aberto {
 .animal-photo {
   aspect-ratio: 16 / 10;
 }
+/* ===== Página inicial ===== */
+.hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  background: var(--primary);
+  color: #f1f2ea;
+  border-radius: 32px;
+  padding: 2.5rem 2rem;
+  margin-bottom: 2rem;
+  overflow: hidden;
+}
+.hero::before {
+  content: "";
+  flex: 0 0 12px;
+  align-self: stretch;
+  border-radius: 999px;
+  background: var(--primary-dark);
+}
+.hero h1 {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  line-height: 1.1;
+  margin: 0 0 0.8rem;
+  color: #f1f2ea;
+  max-width: 14ch;
+}
+.hero p {
+  margin: 0 0 1.2rem;
+  max-width: 46ch;
+}
+.btn-light {
+  background: #f1f2ea;
+  color: var(--primary-dark);
+}
+.btn-light:hover {
+  background: #fff;
+}
+.hero-dots {
+  position: absolute;
+  right: 2rem;
+  bottom: 1.5rem;
+  display: flex;
+  gap: 0.6rem;
+}
+.hero-dots span {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #f1f2ea;
+}
+
+.sobre {
+  display: grid;
+  gap: 1.2rem;
+  grid-template-columns: 1fr;
+  background: var(--primary-dark);
+  color: #e9eadf;
+  border-radius: 32px;
+  padding: 2rem;
+  margin-bottom: 2.5rem;
+}
+.sobre h2 {
+  font-size: 2.2rem;
+  margin: 0;
+  color: #f1f2ea;
+}
+.sobre p {
+  margin: 0 0 0.8rem;
+}
+@media (min-width: 760px) {
+  .sobre {
+    grid-template-columns: 1fr 2fr;
+    align-items: start;
+  }
+}
+
+.como h2 {
+  font-size: 2rem;
+  margin: 0 0 1rem;
+}
+.como-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  margin-bottom: 2.5rem;
+}
+.como-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 1.4rem;
+}
+.como-card h3 {
+  color: var(--primary-dark);
+  font-size: 1.2rem;
+}
