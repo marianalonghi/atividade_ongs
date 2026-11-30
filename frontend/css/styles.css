@@ -100,7 +100,7 @@ code {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: rgba(245, 248, 246, 0.92);
+  background: rgba(227, 228, 221, 0.92);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--line);
 }
@@ -878,4 +878,95 @@ body.modal-aberto {
   font-size: 0.8rem;
   text-align: center;
   border-top: 1px solid var(--line);
+}
+/* ===== Central Pets: formato pílula e novos cards ===== */
+
+/* Botões */
+.btn {
+  border-radius: 999px;
+  padding: 0.6rem 1.2rem;
+  background: var(--olive);
+  color: var(--primary-dark);
+}
+.btn:hover { background: #b9bda2; }
+
+.btn-primary { background: var(--primary-dark); color: #fff; }
+.btn-primary:hover { background: var(--primary); }
+
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-danger:hover { background: var(--danger-dark); }
+
+.btn-ghost { background: transparent; border-color: var(--primary-dark); }
+.btn-ghost:hover { background: var(--primary-soft); }
+
+.btn-sm { border-radius: 999px; padding: 0.45rem 0.95rem; }
+
+/* Campos de formulário */
+.field input,
+.field select {
+  border-radius: 999px;
+  padding: 0.65rem 1rem;
+}
+.field textarea {
+  border-radius: 20px;
+  padding: 0.75rem 1rem;
+}
+
+/* Card do animal */
+.animal-card {
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+  border-radius: 24px;
+}
+.animal-photo {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  display: grid;
+  place-items: center;
+  background: var(--olive);
+  color: var(--primary);
+}
+.animal-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.animal-photo svg {
+  width: 38%;
+  max-width: 96px;
+  opacity: 0.55;
+}
+.animal-photo .badge {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+}
+.badge-urgente {
+  background: #fff;
+  color: var(--urgent);
+  border: 1.5px solid var(--urgent);
+}
+.animal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1rem 1.1rem 1.1rem;
+  flex: 1;
+}
+.animal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+.animal-head h3 { margin: 0; font-size: 1.15rem; }
+.animal-head p { margin: 0; font-size: 0.88rem; }
+.animal-meta { margin: 0; font-size: 0.8rem; color: var(--muted); }
+
+/* Barra de meta */
+.progress { height: 12px; }
+.progress > span {
+  background: linear-gradient(90deg, var(--primary-dark), var(--primary));
 }

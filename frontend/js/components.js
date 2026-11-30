@@ -52,20 +52,47 @@ export function barraProgresso(animal) {
     </div>`;
 }
 
+const ICONE_PATA = `
+  <svg viewBox="0 0 64 64" aria-hidden="true">
+    <g fill="currentColor">
+      <ellipse cx="32" cy="42" rx="14" ry="11"/>
+      <ellipse cx="14" cy="28" rx="6" ry="8"/>
+      <ellipse cx="26" cy="16" rx="6" ry="8"/>
+      <ellipse cx="38" cy="16" rx="6" ry="8"/>
+      <ellipse cx="50" cy="28" rx="6" ry="8"/>
+    </g>
+  </svg>`;
+
 export function animalCard(animal, { acoes = '' } = {}) {
+  const foto = animal.foto
+    ? `<img src="${esc(animal.foto)}" alt="Foto de ${esc(animal.nome)}" loading="lazy">`
+    : ICONE_PATA;
+  const urgente = animal.urgente ? '<span class="badge badge-urgente">Urgente</span>' : '';
+  const responsavel = animal.ongNome ? `<p class="animal-meta">${esc(animal.ongNome)}</p>` : '';
+  const publicado = animal.publicadoEm
+    ? `<p class="animal-meta">Publicado em ${fmtData(animal.publicadoEm)}</p>`
+    : '';
+
   return `
     <article class="card animal-card">
-      <div class="animal-top">
-        <div class="animal-avatar">${iniciais(animal.nome)}</div>
-        <div class="animal-id">
-          <h3>${esc(animal.nome)}</h3>
-          <p class="muted">${esc(animal.especie)} · ${esc(animal.idade)}</p>
-        </div>
-        ${statusBadge(animal.status)}
+      <div class="animal-photo">
+        ${foto}
+        ${urgente}
       </div>
-      <p class="animal-desc">${esc(animal.descricao)}</p>
-      ${barraProgresso(animal)}
-      ${acoes ? `<div class="card-actions">${acoes}</div>` : ''}
+      <div class="animal-body">
+        <div class="animal-head">
+          <div class="animal-id">
+            <h3>${esc(animal.nome)}</h3>
+            <p class="muted">${esc(animal.especie)} · ${esc(animal.idade)}</p>
+          </div>
+          ${statusBadge(animal.status)}
+        </div>
+        ${responsavel}
+        ${publicado}
+        <p class="animal-desc">${esc(animal.descricao)}</p>
+        ${barraProgresso(animal)}
+        ${acoes ? `<div class="card-actions">${acoes}</div>` : ''}
+      </div>
     </article>`;
 }
 
