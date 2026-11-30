@@ -1,5 +1,6 @@
 import { PERFIS, getPerfil, setPerfil } from '../state.js';
-import { esc } from '../components.js';
+import * as api from '../api.js';
+import { esc, animalCard } from '../components.js';
 
 const ICONES = {
   ADM: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><path d="M16 9h2a2 2 0 0 1 2 2v10"/><path d="M2 21h20"/><path d="M8 7h4M8 11h4M8 15h4"/></svg>`,
@@ -7,9 +8,14 @@ const ICONES = {
   PADRINHO: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></svg>`
 };
 
-export function renderPerfil(app) {
+export async function renderPerfil(app) {
   const atual = getPerfil();
-
+  let destaques = [];
+  try {
+    destaques = (await api.listarAnimais({ status: 'ATIVO' })).slice(0, 3);
+  } catch {
+    destaques = [];
+  }
   app.innerHTML = `
         <section class="hero">
       <div>
@@ -43,7 +49,15 @@ export function renderPerfil(app) {
         </article>
       </div>
     </section>
-
+    ${destaques.length ? `
+    <section class="aguardando">
+      <h2>Aguardando ajuda</h2>
+      <div class="grid">
+        ${destaques.map((animal) => animalCard(animal, {
+          acoes: '<button class="btn btn-primary btn-sm" type="button" data-ir-perfil>Quero ajudar</button>'
+        })).join('')}
+      </div>
+    </section>` : ''}
     <section class="perfil-hero" id="escolher-perfil">
       <h1>Qual perfil você é?</h1>
       <p class="muted">Escolha um perfil para explorar as funcionalidades. Este protótipo não possui login nem cadastro.</p>
@@ -68,10 +82,9 @@ export function renderPerfil(app) {
       location.hash = `#/${botao.dataset.perfil.toLowerCase()}`;
     });
   });
-  const irPerfil = app.querySelector('[data-ir-perfil]');
-  if (irPerfil) {
-    irPerfil.addEventListener('click', () => {
+   app.querySelectorAll('[data-ir-perfil]').forEach((botao) => {
+    botao.addEventListener('click', () => {
       document.getElementById('escolher-perfil').scrollIntoView({ behavior: 'smooth' });
     });
-  }
+  });
 }

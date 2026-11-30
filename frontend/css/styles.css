@@ -1147,3 +1147,16 @@ body.modal-aberto {
   margin: 0;
   font-size: 0.92rem;
 }
+/* ===== Aguardando ajuda ===== */
+.aguardando {
+  margin-bottom: 2.5rem;
+}
+.aguardando h2 {
+  font-size: 2rem;
+  margin: 0 0 1rem;
+}
+
+/* Foto da janela de detalhes menos alta */
+.detalhe-foto {
+  aspect-ratio: 21 / 9;
+}
