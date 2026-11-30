@@ -49,7 +49,7 @@ export function renderPerfil(app) {
       <p class="muted">Escolha um perfil para explorar as funcionalidades. Este protótipo não possui login nem cadastro.</p>
     </section>
     <div class="perfil-grid">
-      ${Object.entries(PERFIS).map(([chave, perfil]) => `
+     ${Object.entries(PERFIS).filter(([chave]) => chave !== 'PADRINHO').map(([chave, perfil]) => `
         <button class="perfil-card" type="button" data-perfil="${chave}">
           <span class="perfil-icon">${ICONES[chave]}</span>
           <span class="perfil-nome">${esc(perfil.label)}</span>
