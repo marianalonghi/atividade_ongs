@@ -52,7 +52,7 @@ export function barraProgresso(animal) {
     </div>`;
 }
 
-const ICONE_PATA = `
+export const ICONE_PATA = `
   <svg viewBox="0 0 64 64" aria-hidden="true">
     <g fill="currentColor">
       <ellipse cx="32" cy="42" rx="14" ry="11"/>
