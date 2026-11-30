@@ -74,13 +74,7 @@ trocarPerfil.addEventListener('click', (evento) => {
 window.addEventListener('hashchange', render);
 
 window.addEventListener('DOMContentLoaded', async () => {
-  try {
-    const ong = await api.getOng();
-    nomeOng.textContent = ong.nome;
-  } catch {
-    /* mantém o nome padrão */
-  }
-
+ 
   if (!location.hash) {
     location.hash = '#/';
     return;

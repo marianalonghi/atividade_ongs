@@ -1,5 +1,5 @@
 :root {
-  --bg: #f5f8f6;
+  --bg: #e3e4dd;
   --surface: #ffffff;
   --ink: #1d2a23;
   --muted: #6a7a71;
@@ -969,4 +969,25 @@ body.modal-aberto {
 .progress { height: 12px; }
 .progress > span {
   background: linear-gradient(90deg, var(--primary-dark), var(--primary));
+}
+/* ===== Cabeçalho Central Pets ===== */
+.brand {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--primary-dark);
+}
+.brand-mark {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--primary-dark);
+}
+.brand-mark svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* Foto do card menos alta */
+.animal-photo {
+  aspect-ratio: 16 / 10;
 }
