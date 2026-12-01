@@ -38,6 +38,7 @@
   {
     "id": "animal-4",
     "nome": "Bidu",
+    "urgente": true,
     "especie": "Gato",
     "idade": "1 ano",
     "descricao": "Filhote resgatado com a ninhada. Precisa completar o protocolo de vacinas e vermifugação.",
@@ -50,6 +51,7 @@
   {
     "id": "animal-5",
     "nome": "Luna",
+    "urgente": true,
     "especie": "Cadela",
     "idade": "4 anos",
     "descricao": "Resgatada em uma obra. Está no abrigo e precisa de ração e um espaço confortável enquanto aguarda adoção.",
