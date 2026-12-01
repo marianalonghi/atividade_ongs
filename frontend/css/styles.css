@@ -1317,3 +1317,36 @@ body.modal-aberto {
 .modal .form-grid .modal-actions {
   margin-top: 0.4rem;
 }
+/* Garante que elementos escondidos fiquem escondidos */
+[hidden] {
+  display: none !important;
+}
+/* ===== Tela de login: centralizada e mais compacta ===== */
+.auth {
+  max-width: 900px;
+  margin: 1rem auto 0;
+}
+.auth.sem-foto {
+  grid-template-columns: 1fr;
+  max-width: 480px;
+}
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.auth-form form {
+  width: 100%;
+  max-width: 300px;
+}
+.auth-form form .btn,
+.auth-form > .btn {
+  width: 100%;
+  max-width: 300px;
+  text-align: center;
+}
+.auth-form > .btn {
+  margin-top: 1rem;
+  font-size: 0.9rem;
+  padding: 0.6rem 0.8rem;
+}

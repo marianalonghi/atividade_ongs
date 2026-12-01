@@ -25,11 +25,9 @@ export async function renderPerfil(app) {
         <p>Reunimos em um único site os pedidos de ajuda financeira para o tratamento de animais.</p>
         <div class="hero-acoes">
           <button class="btn btn-light" type="button" data-ir-perfil>Começar</button>
-          <a class="btn btn-outline-light" href="#/login">Entrar</a>
-                    <a class="btn btn-outline-light" href="#/cadastro">Criar conta</a>
+                    <a class="btn btn-outline-light" href="#/login">Login / Criar conta</a>
         </div>
       </div>
-      <div class="hero-dots" aria-hidden="true"><span></span><span></span><span></span></div>
     </section>
 
     <section class="galeria">
