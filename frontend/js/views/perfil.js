@@ -1,5 +1,5 @@
-import { PERFIS, getPerfil, setPerfil } from '../state.js';
 import * as api from '../api.js';
+import { PERFIS, getPerfil, setPerfil } from '../state.js';
 import { esc, animalCard } from '../components.js';
 
 const ICONES = {
@@ -10,27 +10,35 @@ const ICONES = {
 
 export async function renderPerfil(app) {
   const atual = getPerfil();
+
   let destaques = [];
   try {
     destaques = (await api.listarAnimais({ status: 'ATIVO' })).slice(0, 3);
   } catch {
     destaques = [];
   }
+
   app.innerHTML = `
-        <section class="hero">
+    <section class="hero">
       <div>
         <h1>Pedidos e doações em um só lugar</h1>
         <p>Reunimos em um único site os pedidos de ajuda financeira para o tratamento de animais.</p>
-        <button class="btn btn-light" type="button" data-ir-perfil>Começar</button>
+        <div class="hero-acoes">
+          <button class="btn btn-light" type="button" data-ir-perfil>Começar</button>
+          <a class="btn btn-outline-light" href="#/login">Entrar</a>
+                    <a class="btn btn-outline-light" href="#/cadastro">Criar conta</a>
+        </div>
       </div>
       <div class="hero-dots" aria-hidden="true"><span></span><span></span><span></span></div>
     </section>
+
     <section class="galeria">
       <img src="img/hero-cachorro.jpg" alt="Filhote de cachorro branco deitado na grama">
       <img src="img/hero-gato.jpg" alt="Gatinho laranja sentado">
       <img src="img/hero-coelho.jpg" alt="Coelho cinza">
     </section>
-       <section class="sobre">
+
+    <section class="sobre">
       <img class="sobre-foto" src="img/sobre.jpg" alt="Cachorro e gato dormindo juntos">
       <div>
         <h2>Sobre</h2>
@@ -39,21 +47,22 @@ export async function renderPerfil(app) {
       </div>
     </section>
 
-    <section class="como">
+        <section class="como">
       <h2>Como funciona</h2>
       <div class="como-grid">
         <article class="como-card">
           <h3>Doador</h3>
           <p>Acesse o site e visualize os cards dos animais que precisam de ajuda.</p>
-          <p>Para doar, cadastre-se clicando em Criar Conta, logo abaixo da área de login e senha. Clique sobre o card do animal para o qual você deseja fazer a doação e siga os passos para pagamento.</p>
+          <p>Para doar, cadastre-se em Criar Conta. Clique sobre o card do animal para o qual você deseja fazer a doação e siga os passos para pagamento.</p>
         </article>
         <article class="como-card">
           <h3>ONG, abrigo, protetor, tutor</h3>
-          <p>Cadastre-se clicando em Criar Conta, logo abaixo da área de login e senha. Preencha as fichas com as informações da ONG ou de pessoa física (no caso de protetor independente ou tutor).</p>
+          <p>Cadastre-se clicando em Criar Conta. Preencha as fichas com as informações da ONG ou de pessoa física (no caso de protetor independente ou tutor).</p>
           <p>Em seguida, preencha a aba correspondente às informações do animal que precisa de ajuda e pronto! É só publicar!</p>
         </article>
       </div>
     </section>
+    
     ${destaques.length ? `
     <section class="aguardando">
       <h2>Aguardando ajuda</h2>
@@ -63,12 +72,14 @@ export async function renderPerfil(app) {
         })).join('')}
       </div>
     </section>` : ''}
+
     <section class="perfil-hero" id="escolher-perfil">
       <h1>Qual perfil você é?</h1>
       <p class="muted">Escolha um perfil para explorar as funcionalidades. Este protótipo não possui login nem cadastro.</p>
     </section>
+
     <div class="perfil-grid">
-     ${Object.entries(PERFIS).filter(([chave]) => chave !== 'PADRINHO').map(([chave, perfil]) => `
+      ${Object.entries(PERFIS).filter(([chave]) => chave !== 'PADRINHO').map(([chave, perfil]) => `
         <button class="perfil-card" type="button" data-perfil="${chave}">
           <span class="perfil-icon">${ICONES[chave]}</span>
           <span class="perfil-nome">${esc(perfil.label)}</span>
@@ -87,7 +98,8 @@ export async function renderPerfil(app) {
       location.hash = `#/${botao.dataset.perfil.toLowerCase()}`;
     });
   });
-   app.querySelectorAll('[data-ir-perfil]').forEach((botao) => {
+
+  app.querySelectorAll('[data-ir-perfil]').forEach((botao) => {
     botao.addEventListener('click', () => {
       document.getElementById('escolher-perfil').scrollIntoView({ behavior: 'smooth' });
     });
