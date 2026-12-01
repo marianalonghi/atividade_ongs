@@ -1350,3 +1350,6 @@ body.modal-aberto {
   font-size: 0.9rem;
   padding: 0.6rem 0.8rem;
 }
+.sobre {
+  scroll-margin-top: 5rem;
+}

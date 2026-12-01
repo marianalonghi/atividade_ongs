@@ -24,7 +24,7 @@ export async function renderPerfil(app) {
         <h1>Pedidos e doações em um só lugar</h1>
         <p>Reunimos em um único site os pedidos de ajuda financeira para o tratamento de animais.</p>
         <div class="hero-acoes">
-          <button class="btn btn-light" type="button" data-ir-perfil>Começar</button>
+          <button class="btn btn-light" type="button" data-ir-sobre>Sobre</button>
                     <a class="btn btn-outline-light" href="#/login">Login / Criar conta</a>
         </div>
       </div>
@@ -36,7 +36,7 @@ export async function renderPerfil(app) {
       <img src="img/hero-coelho.jpg" alt="Coelho cinza">
     </section>
 
-    <section class="sobre">
+    <section class="sobre" id="sobre">
       <img class="sobre-foto" src="img/sobre.jpg" alt="Cachorro e gato dormindo juntos">
       <div>
         <h2>Sobre</h2>
@@ -66,7 +66,7 @@ export async function renderPerfil(app) {
       <h2>Aguardando ajuda</h2>
       <div class="grid">
         ${destaques.map((animal) => animalCard(animal, {
-          acoes: '<button class="btn btn-primary btn-sm" type="button" data-ir-perfil>Quero ajudar</button>'
+          acoes: '<a class="btn btn-primary btn-sm" href="#/login">Quero ajudar</a>'
         })).join('')}
       </div>
     </section>` : ''}
@@ -97,9 +97,9 @@ export async function renderPerfil(app) {
     });
   });
 
-  app.querySelectorAll('[data-ir-perfil]').forEach((botao) => {
+   app.querySelectorAll('[data-ir-sobre]').forEach((botao) => {
     botao.addEventListener('click', () => {
-      document.getElementById('escolher-perfil').scrollIntoView({ behavior: 'smooth' });
+      document.getElementById('sobre').scrollIntoView({ behavior: 'smooth' });
     });
   });
 }
