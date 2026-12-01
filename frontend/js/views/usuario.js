@@ -1,7 +1,16 @@
 import * as api from '../api.js';
-import { esc, animalCard, abrirModal, barraProgresso, fmtData, ICONE_PATA } from '../components.js';
+import {
+  esc, fmtMoeda, fmtData, animalCard, abrirModal, barraProgresso, ICONE_PATA
+} from '../components.js';
 import { abrirDoacao } from '../doacao-modal.js';
 import { mesmoId } from '../ids.js';
+
+const ROTULOS_ABA = {
+  animais: 'Animais para ajudar',
+  doacoes: 'Minhas doações'
+};
+
+let abaAtiva = 'animais';
 
 function normalizar(texto) {
   return String(texto ?? '')
@@ -10,48 +19,40 @@ function normalizar(texto) {
     .replace(/[\u0300-\u036f]/g, '');
 }
 
+function modalidade(doacao) {
+  // TODO (grupo): quando o back-end enviar a modalidade da doação, usar esse campo aqui.
+  return doacao.perfil === 'PADRINHO' ? 'Padrinho' : 'Doação avulsa';
+}
+
 export async function renderUsuario(app) {
-  const [ong, animais] = await Promise.all([
+  const [ong, todos, doacoes] = await Promise.all([
     api.getOng(),
-    api.listarAnimais({ status: 'ATIVO' })
+    api.listarAnimais(),
+    api.listarDoacoes()
   ]);
 
-  const filtros = { busca: '', ordem: 'padrao', urgentes: false };
+  const animais = todos.filter((animal) => animal.status === 'ATIVO');
+  const mapaAnimais = new Map(todos.map((animal) => [String(animal.id), animal]));
+  // TODO (grupo): filtrar pelas doações do doador logado (hoje não há login).
+  const minhas = doacoes.filter((doacao) => doacao.status !== 'CANCELADA');
 
   app.innerHTML = `
     <div class="page-head">
       <div>
-        <h1>Doar</h1>
-        <p class="muted">Escolha um animal e faça sua doação via PIX. <span id="resumo"></span></p>
+        <h1>Doador</h1>
+        <p class="muted" id="subtitulo"></p>
       </div>
     </div>
 
-    <div class="filtros">
-      <label class="field">
-        <span>Buscar</span>
-        <input id="filtro-busca" type="search" placeholder="Nome, descrição ou campanha">
-      </label>
-      <label class="field">
-        <span>Ordenar por</span>
-        <select id="filtro-ordem">
-          <option value="padrao">Padrão</option>
-          <option value="nome">Nome (A–Z)</option>
-          <option value="menor">Menos arrecadado primeiro</option>
-          <option value="meta">Maior meta</option>
-        </select>
-      </label>
-      <label class="filtro-check">
-        <input id="filtro-urgentes" type="checkbox"> Só casos urgentes
-      </label>
-      <button id="filtro-limpar" class="btn btn-ghost btn-sm" type="button">Limpar filtros</button>
-    </div>
+    <nav class="tabs">
+      ${Object.keys(ROTULOS_ABA).map((aba) => `<button class="tab" type="button" data-aba="${aba}">${ROTULOS_ABA[aba]}</button>`).join('')}
+    </nav>
 
-    <div id="lista"></div>
+    <section id="aba-conteudo"></section>`;
 
-    <p class="hint">A doação é registrada como “doada” por confiança — não há confirmação real de pagamento neste MVP.</p>`;
-
-  const lista = app.querySelector('#lista');
-  const resumo = app.querySelector('#resumo');
+  const conteudo = app.querySelector('#aba-conteudo');
+  const subtitulo = app.querySelector('#subtitulo');
+  const abas = [...app.querySelectorAll('.tab')];
 
   function doar(animal) {
     abrirDoacao({
@@ -107,70 +108,159 @@ export async function renderUsuario(app) {
     });
   }
 
-  function desenhar() {
-    const termo = normalizar(filtros.busca);
-    let visiveis = animais.filter((animal) => {
-      if (filtros.urgentes && !animal.urgente) return false;
-      if (!termo) return true;
-      return normalizar(`${animal.nome} ${animal.descricao} ${animal.ongNome || ''}`).includes(termo);
-    });
+  function renderAnimais(container) {
+    const filtros = { busca: '', ordem: 'padrao', urgentes: false };
 
-    if (filtros.ordem === 'nome') {
-      visiveis = [...visiveis].sort((a, b) => String(a.nome).localeCompare(String(b.nome), 'pt-BR'));
-    } else if (filtros.ordem === 'menor') {
-      visiveis = [...visiveis].sort((a, b) => (a.percentual ?? 0) - (b.percentual ?? 0));
-    } else if (filtros.ordem === 'meta') {
-      visiveis = [...visiveis].sort((a, b) => (b.meta ?? 0) - (a.meta ?? 0));
+    container.innerHTML = `
+      <div class="filtros">
+        <label class="field">
+          <span>Buscar</span>
+          <input id="filtro-busca" type="search" placeholder="Nome, descrição ou campanha">
+        </label>
+        <label class="field">
+          <span>Ordenar por</span>
+          <select id="filtro-ordem">
+            <option value="padrao">Padrão</option>
+            <option value="nome">Nome (A–Z)</option>
+            <option value="menor">Menos arrecadado primeiro</option>
+            <option value="meta">Maior meta</option>
+          </select>
+        </label>
+        <label class="filtro-check">
+          <input id="filtro-urgentes" type="checkbox"> Só casos urgentes
+        </label>
+        <button id="filtro-limpar" class="btn btn-ghost btn-sm" type="button">Limpar filtros</button>
+      </div>
+
+      <p class="muted" id="resumo"></p>
+      <div id="lista"></div>
+
+      <p class="hint">A doação é registrada como “doada” por confiança — não há confirmação real de pagamento neste MVP.</p>`;
+
+    const lista = container.querySelector('#lista');
+    const resumo = container.querySelector('#resumo');
+
+    function desenhar() {
+      const termo = normalizar(filtros.busca);
+      let visiveis = animais.filter((animal) => {
+        if (filtros.urgentes && !animal.urgente) return false;
+        if (!termo) return true;
+        return normalizar(`${animal.nome} ${animal.descricao} ${animal.ongNome || ''}`).includes(termo);
+      });
+
+      if (filtros.ordem === 'nome') {
+        visiveis = [...visiveis].sort((a, b) => String(a.nome).localeCompare(String(b.nome), 'pt-BR'));
+      } else if (filtros.ordem === 'menor') {
+        visiveis = [...visiveis].sort((a, b) => (a.percentual ?? 0) - (b.percentual ?? 0));
+      } else if (filtros.ordem === 'meta') {
+        visiveis = [...visiveis].sort((a, b) => (b.meta ?? 0) - (a.meta ?? 0));
+      }
+
+      resumo.textContent = visiveis.length
+        ? `${visiveis.length} ${visiveis.length === 1 ? 'animal precisa' : 'animais precisam'} de ajuda.`
+        : 'Nenhum animal encontrado.';
+
+      lista.innerHTML = visiveis.length
+        ? `<div class="grid">${visiveis.map((animal) => animalCard(animal, {
+            acoes: `
+              <button class="btn btn-ghost btn-sm" type="button" data-detalhes="${esc(animal.id)}">Ver detalhes</button>
+              <button class="btn btn-primary btn-sm" type="button" data-doar="${esc(animal.id)}">Doar para ${esc(animal.nome)}</button>`
+          })).join('')}</div>`
+        : '<div class="empty-state"><p>Nenhum animal encontrado com esses filtros.</p></div>';
+
+      lista.querySelectorAll('[data-doar]').forEach((botao) => {
+        botao.addEventListener('click', () => {
+          const animal = animais.find((item) => mesmoId(item.id, botao.dataset.doar));
+          if (animal) doar(animal);
+        });
+      });
+
+      lista.querySelectorAll('[data-detalhes]').forEach((botao) => {
+        botao.addEventListener('click', () => {
+          const animal = animais.find((item) => mesmoId(item.id, botao.dataset.detalhes));
+          if (animal) abrirDetalhes(animal);
+        });
+      });
     }
 
-    resumo.textContent = visiveis.length
-      ? `${visiveis.length} ${visiveis.length === 1 ? 'animal precisa' : 'animais precisam'} de ajuda.`
-      : 'Nenhum animal encontrado.';
-
-    lista.innerHTML = visiveis.length
-      ? `<div class="grid">${visiveis.map((animal) => animalCard(animal, {
-          acoes: `
-            <button class="btn btn-ghost btn-sm" type="button" data-detalhes="${esc(animal.id)}">Ver detalhes</button>
-            <button class="btn btn-primary btn-sm" type="button" data-doar="${esc(animal.id)}">Doar para ${esc(animal.nome)}</button>`
-        })).join('')}</div>`
-      : '<div class="empty-state"><p>Nenhum animal encontrado com esses filtros.</p></div>';
-
-    lista.querySelectorAll('[data-doar]').forEach((botao) => {
-      botao.addEventListener('click', () => {
-        const animal = animais.find((item) => mesmoId(item.id, botao.dataset.doar));
-        if (animal) doar(animal);
-      });
+    container.querySelector('#filtro-busca').addEventListener('input', (evento) => {
+      filtros.busca = evento.target.value;
+      desenhar();
+    });
+    container.querySelector('#filtro-ordem').addEventListener('change', (evento) => {
+      filtros.ordem = evento.target.value;
+      desenhar();
+    });
+    container.querySelector('#filtro-urgentes').addEventListener('change', (evento) => {
+      filtros.urgentes = evento.target.checked;
+      desenhar();
+    });
+    container.querySelector('#filtro-limpar').addEventListener('click', () => {
+      filtros.busca = '';
+      filtros.ordem = 'padrao';
+      filtros.urgentes = false;
+      container.querySelector('#filtro-busca').value = '';
+      container.querySelector('#filtro-ordem').value = 'padrao';
+      container.querySelector('#filtro-urgentes').checked = false;
+      desenhar();
     });
 
-    lista.querySelectorAll('[data-detalhes]').forEach((botao) => {
-      botao.addEventListener('click', () => {
-        const animal = animais.find((item) => mesmoId(item.id, botao.dataset.detalhes));
-        if (animal) abrirDetalhes(animal);
-      });
-    });
+    desenhar();
   }
 
-  app.querySelector('#filtro-busca').addEventListener('input', (evento) => {
-    filtros.busca = evento.target.value;
-    desenhar();
-  });
-  app.querySelector('#filtro-ordem').addEventListener('change', (evento) => {
-    filtros.ordem = evento.target.value;
-    desenhar();
-  });
-  app.querySelector('#filtro-urgentes').addEventListener('change', (evento) => {
-    filtros.urgentes = evento.target.checked;
-    desenhar();
-  });
-  app.querySelector('#filtro-limpar').addEventListener('click', () => {
-    filtros.busca = '';
-    filtros.ordem = 'padrao';
-    filtros.urgentes = false;
-    app.querySelector('#filtro-busca').value = '';
-    app.querySelector('#filtro-ordem').value = 'padrao';
-    app.querySelector('#filtro-urgentes').checked = false;
-    desenhar();
-  });
+  function renderDoacoes(container) {
+    const total = minhas.reduce((soma, doacao) => soma + Number(doacao.valor || 0), 0);
 
-  desenhar();
+    container.innerHTML = `
+      <div class="stats">
+        <div class="stat"><div class="stat-label">Total doado (R$)</div><div class="stat-value">${fmtMoeda(total)}</div></div>
+        <div class="stat"><div class="stat-label">Doações</div><div class="stat-value">${minhas.length}</div></div>
+      </div>
+
+      ${minhas.length ? `
+        <div class="card table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Cód</th>
+                <th>Animal</th>
+                <th>Campanha</th>
+                <th>Valor (R$)</th>
+                <th>Modalidade</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${minhas.map((doacao) => {
+                const animal = mapaAnimais.get(String(doacao.animalId));
+                return `
+                <tr>
+                  <td>${fmtData(doacao.data)}</td>
+                  <td>${esc(doacao.id)}</td>
+                  <td>${esc(animal?.nome || '—')}</td>
+                  <td>${esc(animal?.campanha || '—')}</td>
+                  <td class="valor">${fmtMoeda(doacao.valor)}</td>
+                  <td><span class="badge badge-ok">${modalidade(doacao)}</span></td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>`
+        : '<div class="empty-state"><p>Você ainda não fez nenhuma doação.</p></div>'}
+
+      <p class="hint small">Demonstração: sem login, aparecem todas as doações dos dados de exemplo.</p>`;
+  }
+
+  function ativar(aba) {
+    abaAtiva = aba;
+    abas.forEach((botao) => botao.classList.toggle('active', botao.dataset.aba === aba));
+    subtitulo.textContent = aba === 'animais'
+      ? 'Escolha um animal e faça sua doação via PIX.'
+      : 'Acompanhe aqui suas doações.';
+    if (aba === 'animais') renderAnimais(conteudo);
+    else renderDoacoes(conteudo);
+  }
+
+  abas.forEach((botao) => botao.addEventListener('click', () => ativar(botao.dataset.aba)));
+  ativar(abaAtiva);
 }
