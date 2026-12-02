@@ -45,18 +45,19 @@ export async function renderPerfil(app) {
       </div>
     </section>
 
-        <section class="como">
+            <section class="como">
       <h2>Como funciona</h2>
       <div class="como-grid">
         <article class="como-card">
           <h3>Doador</h3>
-          <p>Acesse o site e visualize os cards dos animais que precisam de ajuda.</p>
-          <p>Para doar, cadastre-se em Criar Conta. Clique sobre o card do animal para o qual você deseja fazer a doação e siga os passos para pagamento.</p>
+          <p>Acesse o site e visualize cards de alguns animais que precisam de ajuda.</p>
+          <p>Para doar ou visualizar mais anúncios, clique no botão Login / Criar Conta, logo no início desta página. Selecione o perfil Doador e complete o cadastro.</p>
+          <p>Ao abrir a página com os pedidos de ajuda, escolha o card correspondente ao animal que você deseja ajudar e clique sobre o botão Doar. Em seguida, siga os passos para pagamento.</p>
         </article>
         <article class="como-card">
-          <h3>ONG, abrigo, protetor, tutor</h3>
-          <p>Cadastre-se clicando em Criar Conta. Preencha as fichas com as informações da ONG ou de pessoa física (no caso de protetor independente ou tutor).</p>
-          <p>Em seguida, preencha a aba correspondente às informações do animal que precisa de ajuda e pronto! É só publicar!</p>
+          <h3>ONG/Protetor/Tutor</h3>
+          <p>Para fazer um pedido de ajuda com o objetivo de tratar um animal, cadastre-se clicando em Criar Conta, no início desta página. Selecione o perfil ONG/Protetor/Tutor e digite os dados solicitados.</p>
+          <p>Em seguida, preencha a aba referente às informações do animal que precisa de ajuda e pronto! É só publicar!</p>
         </article>
       </div>
     </section>
