@@ -52,6 +52,16 @@ export function barraProgresso(animal) {
     </div>`;
 }
 
+export function slugNome(nome) {
+  return String(nome || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
 export const ICONE_PATA = `
   <svg viewBox="0 0 64 64" aria-hidden="true">
     <g fill="currentColor">
@@ -63,10 +73,29 @@ export const ICONE_PATA = `
     </g>
   </svg>`;
 
+const MAX_CHIPS = 4;
+
+function chipsNecessidades(necessidades) {
+  if (!Array.isArray(necessidades) || !necessidades.length) return '';
+  const visiveis = necessidades.slice(0, MAX_CHIPS);
+  const extras = necessidades.length - visiveis.length;
+  return `
+    <div class="animal-needs">
+      <span class="animal-needs-label">Precisa de</span>
+      <ul class="chips-lista">
+        ${visiveis.map((item) => `<li class="chip-need">${esc(item)}</li>`).join('')}
+        ${extras > 0 ? `<li class="chip-need chip-more">+${extras}</li>` : ''}
+      </ul>
+    </div>`;
+}
+
 export function animalCard(animal, { acoes = '' } = {}) {
+  const slug = slugNome(animal.nome);
   const foto = animal.foto
     ? `<img src="${esc(animal.foto)}" alt="Foto de ${esc(animal.nome)}" loading="lazy">`
-    : ICONE_PATA;
+    : slug
+      ? `<img src="img/animais/${slug}.jpg" data-slug="${slug}" data-tentativa="jpg" alt="Foto de ${esc(animal.nome)}" loading="lazy">`
+      : ICONE_PATA;
   const urgente = animal.urgente ? '<span class="badge badge-urgente">Urgente</span>' : '';
   const responsavel = animal.ongNome ? `<p class="animal-meta">${esc(animal.ongNome)}</p>` : '';
   const publicado = animal.publicadoEm
@@ -90,11 +119,25 @@ export function animalCard(animal, { acoes = '' } = {}) {
         ${responsavel}
         ${publicado}
         <p class="animal-desc">${esc(animal.descricao)}</p>
+        ${chipsNecessidades(animal.necessidades)}
         ${barraProgresso(animal)}
         ${acoes ? `<div class="card-actions">${acoes}</div>` : ''}
       </div>
     </article>`;
 }
+
+// Foto não encontrada: tenta .png e, se também falhar, mostra a pata.
+document.addEventListener('error', (evento) => {
+  const img = evento.target;
+  if (!(img instanceof HTMLImageElement) || !img.dataset.slug) return;
+
+  if (img.dataset.tentativa === 'jpg') {
+    img.dataset.tentativa = 'png';
+    img.src = `img/animais/${img.dataset.slug}.png`;
+  } else {
+    img.outerHTML = ICONE_PATA;
+  }
+}, true);
 
 export function abrirModal({ titulo, conteudo, largo = false, onMount }) {
   const root = document.getElementById('modal-root');
