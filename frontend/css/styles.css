@@ -1414,3 +1414,12 @@ body.modal-aberto {
   background: rgba(241, 242, 234, 0.15);
   filter: none;
 }
+.pix-campo[hidden] {
+  display: none !important;
+}
+
+/* ===== Como funciona: texto justificado ===== */
+.como-card p {
+  text-align: justify;
+  hyphens: auto;
+}

@@ -10,7 +10,7 @@ export function renderCadastro(app) {
           <span>Selecione seu perfil</span>
           <select name="perfil">
             <option value="">Selecione</option>
-            <option value="PROTETOR">Protetor</option>
+            <option value="PROTETOR">ONG/Protetor/Tutor (para anunciar animais que precisam de ajuda)</option>
             <option value="DOADOR">Doador</option>
           </select>
         </label>
@@ -24,7 +24,7 @@ export function renderCadastro(app) {
         <label class="field"><span>Cidade</span><input name="cidade"></label>
         <label class="field"><span>UF</span><input name="uf" maxlength="2"></label>
         <label class="field"><span>CEP</span><input name="cep"></label>
-        <label class="field">
+        <label class="field pix-campo" hidden>
           <span>Tipo da chave PIX para receber doações</span>
           <select name="tipoChavePix">
             <option value="">Selecione</option>
@@ -35,13 +35,26 @@ export function renderCadastro(app) {
             <option>Chave aleatória</option>
           </select>
         </label>
-        <label class="field"><span>Chave PIX para receber as doações</span><input name="chavePix"></label>
+        <label class="field pix-campo" hidden><span>Chave PIX para receber as doações</span><input name="chavePix"></label>
         <div class="form-actions">
           <button class="btn btn-primary" type="submit">Enviar</button>
         </div>
       </form>
       <p class="hint">Demonstração visual: os dados digitados não são salvos.</p>
     </section>`;
+
+  const seletorPerfil = app.querySelector('select[name="perfil"]');
+  const camposPix = app.querySelectorAll('.pix-campo');
+
+  seletorPerfil.addEventListener('change', () => {
+    const mostrar = seletorPerfil.value === 'PROTETOR';
+    camposPix.forEach((campo) => {
+      campo.hidden = !mostrar;
+      if (!mostrar) {
+        campo.querySelectorAll('input, select').forEach((item) => { item.value = ''; });
+      }
+    });
+  });
 
   app.querySelector('#form-cadastro').addEventListener('submit', (evento) => {
     evento.preventDefault();
