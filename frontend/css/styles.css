@@ -1353,3 +1353,34 @@ body.modal-aberto {
 .sobre {
   scroll-margin-top: 5rem;
 }
+/* ===== Tag Urgente em destaque ===== */
+.badge-urgente {
+  background: #fde4e4;
+  color: #c4161c;
+  border: 1.5px solid #e0312d;
+  border-radius: 999px;
+  padding: 0.25rem 0.8rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: 0 2px 6px rgba(196, 22, 28, 0.2);
+}
+/* ===== Tag Urgente (versão suave) ===== */
+.badge-urgente {
+  background: #fdeeee;
+  color: #b8423f;
+  border: 1px solid #f0c2c0;
+  border-radius: 999px;
+  padding: 0.25rem 0.8rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  box-shadow: none;
+}
+/* ===== Tag Urgente à direita do card ===== */
+.animal-photo .badge {
+  left: auto;
+  right: 0.75rem;
+}
