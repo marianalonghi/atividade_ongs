@@ -1384,3 +1384,33 @@ body.modal-aberto {
   left: auto;
   right: 0.75rem;
 }
+/* ===== Login: botões com as cores invertidas ===== */
+.auth-form form .btn-light {
+  background: var(--primary);
+  color: #f1f2ea;
+  border: 1.5px solid #f1f2ea;
+}
+.auth-form form .btn-light:hover {
+  background: var(--primary);
+  filter: brightness(1.15);
+}
+
+.auth-form > .btn-outline-light {
+  background: #f1f2ea;
+  color: var(--primary-dark);
+  border-color: #f1f2ea;
+}
+.auth-form > .btn-outline-light:hover {
+  background: #ffffff;
+}
+/* ===== Login: botão Entrar com o estilo vazado ===== */
+.auth-form form .btn-light {
+  background: transparent;
+  color: #f1f2ea;
+  border: 1px solid #f1f2ea;
+  filter: none;
+}
+.auth-form form .btn-light:hover {
+  background: rgba(241, 242, 234, 0.15);
+  filter: none;
+}
