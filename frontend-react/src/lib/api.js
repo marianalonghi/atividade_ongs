@@ -96,10 +96,7 @@ export async function criarAnimal(dados) {
 export async function inativarAnimal(id) {
   const animal = await obterAnimal(id);
   if (!animal) throw new Error('Animal não encontrado.');
-  if (!animal.metaAtingida) {
-    throw new Error('Só é possível inativar animais que atingiram a meta de doações.');
-  }
-
+  
   return USAR_MOCK
     ? mock.alterarStatusAnimal(id, 'INATIVO')
     : http(`/animais/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status: 'INATIVO' }) });
@@ -155,4 +152,16 @@ export async function desapadrinharAnimal(animalId, padrinhoId) {
   }
 
   return http(`/animais/${animalId}/padrinhos/${padrinhoId}`, { method: 'DELETE' });
+}
+
+export async function atualizarAnimal(id, dados) {
+  return USAR_MOCK
+    ? mock.atualizarAnimal(id, dados)
+    : http(`/animais/${id}`, { method: 'PUT', body: JSON.stringify(dados) });
+}
+
+export async function reativarAnimal(id) {
+  return USAR_MOCK
+    ? mock.alterarStatusAnimal(id, 'ATIVO')
+    : http(`/animais/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status: 'ATIVO' }) });
 }
