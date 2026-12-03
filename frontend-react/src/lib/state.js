@@ -8,10 +8,6 @@ export const PERFIS = {
   USUARIO: {
     label: 'Doador',
     descricao: 'Faça doações via PIX para qualquer animal, no valor que quiser, e acompanhe as metas.'
-  },
-  PADRINHO: {
-    label: 'Padrinho',
-    descricao: 'Visualize seus afilhados, veja as necessidades e contribua mensalmente com cada um.'
   }
 };
 
