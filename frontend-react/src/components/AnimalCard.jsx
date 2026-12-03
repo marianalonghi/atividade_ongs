@@ -1,4 +1,4 @@
-import { fmtData } from '../utils.js';
+import { fmtData, srcFoto } from '../utils.js';
 import BarraProgresso from './BarraProgresso.jsx';
 import IconePata from './IconePata.jsx';
 
@@ -7,7 +7,7 @@ export default function AnimalCard({ animal, children }) {
     <article className="card animal-card">
       <div className="animal-photo">
         {animal.foto
-          ? <img src={`/${animal.foto}`} alt={`Foto de ${animal.nome}`} loading="lazy" />
+        ? <img src={srcFoto(animal.foto)} alt={'Foto de ' + animal.nome} loading="lazy" />
           : <IconePata />}
         {animal.urgente && <span className="badge badge-urgente">Urgente</span>}
       </div>

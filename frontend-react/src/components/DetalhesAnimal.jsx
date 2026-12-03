@@ -1,4 +1,4 @@
-import { fmtData } from '../utils.js';
+import { fmtData, srcFoto } from '../utils.js';
 import BarraProgresso from './BarraProgresso.jsx';
 import IconePata from './IconePata.jsx';
 import Modal from './Modal.jsx';
@@ -17,7 +17,7 @@ export default function DetalhesAnimal({ animal, ong, onFechar, onDoar }) {
     <Modal titulo={animal.nome} onFechar={onFechar}>
       <div className="detalhe-foto">
         {animal.foto
-          ? <img src={`/${animal.foto}`} alt={`Foto de ${animal.nome}`} />
+        ? <img src={srcFoto(animal.foto)} alt={'Foto de ' + animal.nome} />
           : <IconePata />}
       </div>
 

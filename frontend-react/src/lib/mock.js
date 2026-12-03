@@ -15,7 +15,7 @@ async function carregarJson(nome) {
 }
 
 function lerMutacoes() {
-  const vazio = { animais: [], doacoes: [], statusAnimais: {}, ong: null };
+  const vazio = { animais: [], doacoes: [], statusAnimais: {}, edicoes: {}, ong: null };
   try {
     const bruto = localStorage.getItem(MUTACOES_KEY);
     return bruto ? { ...vazio, ...JSON.parse(bruto) } : vazio;
@@ -25,7 +25,11 @@ function lerMutacoes() {
 }
 
 function salvarMutacoes(mutacoes) {
-  localStorage.setItem(MUTACOES_KEY, JSON.stringify(mutacoes));
+  try {
+    localStorage.setItem(MUTACOES_KEY, JSON.stringify(mutacoes));
+  } catch {
+    throw new Error('Não foi possível salvar (armazenamento cheio). Tente uma foto menor.');
+  }
 }
 
 export function resetarMutacoes() {
@@ -53,8 +57,9 @@ export async function obterAnimaisBrutos() {
   const base = await carregarJson('animais');
   const mutacoes = lerMutacoes();
   return [...base, ...(mutacoes.animais || [])].map((animal) => {
+    const editado = { ...animal, ...(mutacoes.edicoes?.[animal.id] || {}) };
     const statusForcado = mutacoes.statusAnimais?.[animal.id];
-    return statusForcado ? { ...animal, status: statusForcado } : { ...animal };
+    return statusForcado ? { ...editado, status: statusForcado } : editado;
   });
 }
 
@@ -69,6 +74,15 @@ export async function inserirAnimal(animal) {
   mutacoes.animais = [animal, ...(mutacoes.animais || [])];
   salvarMutacoes(mutacoes);
   return animal;
+}
+
+export async function atualizarAnimal(id, dados) {
+  const mutacoes = lerMutacoes();
+  mutacoes.edicoes = {
+    ...(mutacoes.edicoes || {}),
+    [id]: { ...(mutacoes.edicoes?.[id] || {}), ...dados }
+  };
+  salvarMutacoes(mutacoes);
 }
 
 export async function alterarStatusAnimal(id, status) {
