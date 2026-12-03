@@ -1,6 +1,8 @@
 import { Link, Navigate, Route, Routes } from 'react-router-dom';
 import Header from './components/Header.jsx';
 import Home from './pages/Home.jsx';
+import Login from './pages/Login.jsx';
+import Cadastro from './pages/Cadastro.jsx';
 
 function EmMigracao({ nome }) {
   return (
@@ -19,8 +21,8 @@ export default function App() {
       <main className="wrap">
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/login" element={<EmMigracao nome="Login" />} />
-          <Route path="/cadastro" element={<EmMigracao nome="Criar conta" />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/cadastro" element={<Cadastro />} />
           <Route path="/usuario" element={<EmMigracao nome="Painel do Doador" />} />
           <Route path="/adm" element={<EmMigracao nome="Painel da ONG" />} />
           <Route path="*" element={<Navigate to="/" replace />} />
