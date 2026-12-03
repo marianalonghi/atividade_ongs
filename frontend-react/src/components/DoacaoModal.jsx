@@ -5,14 +5,44 @@ import Modal from './Modal.jsx';
 import { useToast } from './Toast.jsx';
 
 const VALORES_RAPIDOS = [20, 50, 100, 200];
+const PARCELAS = Array.from({ length: 12 }, (_, indice) => indice + 1);
+
+function soDigitos(texto, max) {
+  return String(texto).replace(/\D/g, '').slice(0, max);
+}
+
+function mascaraCartao(texto) {
+  return soDigitos(texto, 19).replace(/(\d{4})(?=\d)/g, '$1 ');
+}
+
+function mascaraValidade(texto) {
+  const digitos = soDigitos(texto, 4);
+  return digitos.length > 2 ? `${digitos.slice(0, 2)}/${digitos.slice(2)}` : digitos;
+}
+
+function validadeOk(texto) {
+  const partes = /^(\d{2})\/(\d{2})$/.exec(texto);
+  if (!partes) return false;
+  const mes = Number(partes[1]);
+  return mes >= 1 && mes <= 12;
+}
 
 export default function DoacaoModal({ animal, ong, onFechar, onConcluir }) {
   const toast = useToast();
   const [valor, setValor] = useState('');
   const [doadorNome, setDoadorNome] = useState('');
   const [modalidade, setModalidade] = useState('AVULSA');
+  const [formaEscolhida, setFormaEscolhida] = useState('PIX');
+  const [titular, setTitular] = useState('');
+  const [numeroCartao, setNumeroCartao] = useState('');
+  const [validade, setValidade] = useState('');
+  const [parcelas, setParcelas] = useState(1);
   const [enviando, setEnviando] = useState(false);
+
   const necessidades = animal.necessidades || [];
+  const padrinho = modalidade === 'PADRINHO';
+  // Pix só vale para doação avulsa: no apadrinhamento o cartão é obrigatório.
+  const forma = padrinho ? 'CARTAO' : formaEscolhida;
 
   async function copiarChave() {
     try {
@@ -32,16 +62,34 @@ export default function DoacaoModal({ animal, ong, onFechar, onConcluir }) {
       return;
     }
 
+    if (forma === 'CARTAO') {
+      const digitos = soDigitos(numeroCartao, 19);
+      if (!titular.trim()) {
+        toast('Informe o nome do titular do cartão.', 'erro');
+        return;
+      }
+      if (digitos.length < 13) {
+        toast('Informe o número do cartão completo.', 'erro');
+        return;
+      }
+      if (!validadeOk(validade)) {
+        toast('Informe a validade no formato MM/AA.', 'erro');
+        return;
+      }
+    }
+
     setEnviando(true);
     try {
+      // Os dados do cartão NÃO são enviados nem salvos: só a modalidade e a forma.
       await api.criarDoacao({
         animalId: animal.id,
         perfil: 'USUARIO',
         padrinhoId: null,
         doadorNome: doadorNome.trim() || 'Doador anônimo',
         valor: numero,
-        // TODO (grupo): o back-end precisa aceitar o campo modalidade (AVULSA ou PADRINHO).
-        modalidade
+        // TODO (grupo): o back-end precisa aceitar modalidade (AVULSA ou PADRINHO) e formaPagamento (PIX ou CARTAO).
+        modalidade,
+        formaPagamento: forma
       });
       toast(`Doação de ${fmtMoeda(numero)} registrada. Obrigado!`);
       if (onConcluir) await onConcluir();
@@ -66,16 +114,18 @@ export default function DoacaoModal({ animal, ong, onFechar, onConcluir }) {
               </ul>
             </div>
           )}
-          <div className="pix-box">
-            <span className="muted">Chave PIX — {ong.nome}</span>
-            <div className="pix-key">
-              <code>{ong.chavePix}</code>
-              <button type="button" className="btn btn-sm" onClick={copiarChave}>Copiar</button>
+          {forma === 'PIX' && (
+            <div className="pix-box">
+              <span className="muted">Chave PIX — {ong.nome}</span>
+              <div className="pix-key">
+                <code>{ong.chavePix}</code>
+                <button type="button" className="btn btn-sm" onClick={copiarChave}>Copiar</button>
+              </div>
+              <span className="muted">
+                {ong.tipoChavePix}{ong.telefone ? ` · ${ong.telefone}` : ''}
+              </span>
             </div>
-            <span className="muted">
-              {ong.tipoChavePix}{ong.telefone ? ` · ${ong.telefone}` : ''}
-            </span>
-          </div>
+          )}
         </div>
 
         <form className="donation-form" onSubmit={enviar}>
@@ -139,23 +189,76 @@ export default function DoacaoModal({ animal, ong, onFechar, onConcluir }) {
           <fieldset className="opcoes">
             <legend>Forma de pagamento</legend>
             <label className="opcao">
-              <input type="radio" name="forma" defaultChecked />
+              <input
+                type="radio"
+                name="forma"
+                checked={forma === 'PIX'}
+                disabled={padrinho}
+                onChange={() => setFormaEscolhida('PIX')}
+              />
               Pix (apenas para doações avulsas)
             </label>
             <label className="opcao">
-              <input type="radio" name="forma" disabled />
-              Cartão de crédito (demonstração)
+              <input
+                type="radio"
+                name="forma"
+                checked={forma === 'CARTAO'}
+                onChange={() => setFormaEscolhida('CARTAO')}
+              />
+              Cartão de crédito (doações avulsas ou mensais)
             </label>
           </fieldset>
 
-          <fieldset className="opcoes cartao" disabled>
-            <label className="field"><span>Nome do titular</span><input placeholder="Como impresso no cartão" /></label>
-            <label className="field"><span>Nº do cartão</span><input placeholder="0000 0000 0000 0000" /></label>
-            <div className="form-grid">
-              <label className="field"><span>Validade</span><input placeholder="MM/AA" /></label>
-              <label className="field"><span>Nº de parcelas</span><input placeholder="1x" /></label>
+          {forma === 'CARTAO' && (
+            <div className="cartao-campos">
+              <label className="field">
+                <span>Nome do titular (conforme impresso no cartão)</span>
+                <input
+                  value={titular}
+                  onChange={(evento) => setTitular(evento.target.value)}
+                  autoComplete="cc-name"
+                />
+              </label>
+              <label className="field">
+                <span>Nº do cartão</span>
+                <input
+                  value={numeroCartao}
+                  onChange={(evento) => setNumeroCartao(mascaraCartao(evento.target.value))}
+                  inputMode="numeric"
+                  autoComplete="cc-number"
+                  placeholder="0000 0000 0000 0000"
+                />
+              </label>
+              <div className="linha-dupla">
+                <label className="field">
+                  <span>Validade (MM/AA)</span>
+                  <input
+                    value={validade}
+                    onChange={(evento) => setValidade(mascaraValidade(evento.target.value))}
+                    inputMode="numeric"
+                    autoComplete="cc-exp"
+                    placeholder="MM/AA"
+                  />
+                </label>
+                {!padrinho && (
+                  <label className="field">
+                    <span>Nº de parcelas</span>
+                    <select
+                      value={parcelas}
+                      onChange={(evento) => setParcelas(Number(evento.target.value))}
+                    >
+                      {PARCELAS.map((item) => (
+                        <option key={item} value={item}>{item}x</option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+              </div>
+              <p className="hint small">
+                Demonstração: os dados do cartão não são enviados nem salvos. Use números fictícios.
+              </p>
             </div>
-          </fieldset>
+          )}
 
           <button className="btn btn-primary btn-block" type="submit" disabled={enviando}>
             {enviando ? 'Registrando...' : 'Concluir'}

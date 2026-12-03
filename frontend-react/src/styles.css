@@ -1503,3 +1503,22 @@ body.modal-aberto {
   grid-template-columns: 1fr 1fr;
   gap: 0.7rem;
 }
+/* ===== Campos do cartão (ativos) ===== */
+.donation-form .cartao-campos {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 1rem;
+  margin: 0 0 1rem;
+  background: #fff;
+}
+.donation-form .cartao-campos .field {
+  margin-bottom: 0.7rem;
+}
+.donation-form .cartao-campos .linha-dupla {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.7rem;
+}
+.donation-form .cartao-campos .hint {
+  margin: 0.4rem 0 0;
+}
