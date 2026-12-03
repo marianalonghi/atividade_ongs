@@ -1522,3 +1522,16 @@ body.modal-aberto {
 .donation-form .cartao-campos .hint {
   margin: 0.4rem 0 0;
 }
+/* ===== Prévia da foto no formulário ===== */
+.foto-previa {
+  display: block;
+  width: 100%;
+  max-width: 220px;
+  height: 140px;
+  object-fit: cover;
+  border-radius: 16px;
+  margin-top: 0.5rem;
+}
+.form-actions.full {
+  justify-content: flex-end;
+}
