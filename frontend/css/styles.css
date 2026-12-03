@@ -1464,3 +1464,44 @@ body.modal-aberto {
   background: #eef2f0;
   color: var(--muted);
 }
+
+/* ===== Novidades do grupo (layout-site) ===== */
+.pix-campo[hidden] {
+  display: none !important;
+}
+
+/* ===== Como funciona: texto justificado ===== */
+.como-card p {
+  text-align: justify;
+  hyphens: auto;
+}
+
+/* ===== Fotos dos animais: tamanho padronizado ===== */
+.animal-photo {
+  aspect-ratio: auto;
+  height: 260px;
+  overflow: hidden;
+}
+.animal-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+}
+
+/* Janela de detalhes */
+.detalhe-foto {
+  position: relative;
+  aspect-ratio: auto;
+  height: 260px;
+}
+.detalhe-foto img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+}
