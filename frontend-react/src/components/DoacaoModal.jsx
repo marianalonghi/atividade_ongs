@@ -92,6 +92,10 @@ export default function DoacaoModal({ animal, ong, onFechar, onConcluir }) {
         formaPagamento: forma
       });
       toast(`Doação de ${fmtMoeda(numero)} registrada. Obrigado!`);
+            if (modalidade === 'PADRINHO') {
+        const padrinhoId = await api.obterPadrinhoId();
+        await api.iniciarApadrinhamento({ animalId: animal.id, padrinhoId, valor: numero });
+      }
       if (onConcluir) await onConcluir();
       onFechar();
     } catch (erro) {
