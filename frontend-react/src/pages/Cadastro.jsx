@@ -1,15 +1,24 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import CamposEndereco from '../components/CamposEndereco.jsx';
 import Modal from '../components/Modal.jsx';
 
 export default function Cadastro() {
   const navigate = useNavigate();
   const [tipoPerfil, setTipoPerfil] = useState('');
+  const [endereco, setEndereco] = useState({
+    cep: '',
+    rua: '',
+    numero: '',
+    complemento: '',
+    cidade: '',
+    uf: ''
+  });
   const [sucesso, setSucesso] = useState(false);
 
   function enviar(evento) {
     evento.preventDefault();
-    // TODO (grupo): enviar os dados ao back-end e só então mostrar o sucesso.
+    // TODO (grupo): enviar os dados (inclusive o endereço) ao back-end e só então mostrar o sucesso.
     setSucesso(true);
   }
 
@@ -43,12 +52,8 @@ export default function Cadastro() {
           <span>Senha</span>
           <input name="senha" type="password" autoComplete="new-password" />
         </label>
-        <label className="field"><span>Rua</span><input name="rua" /></label>
-        <label className="field"><span>Nº</span><input name="numero" /></label>
-        <label className="field"><span>Complemento</span><input name="complemento" /></label>
-        <label className="field"><span>Cidade</span><input name="cidade" /></label>
-        <label className="field"><span>UF</span><input name="uf" maxLength={2} /></label>
-        <label className="field"><span>CEP</span><input name="cep" /></label>
+
+        <CamposEndereco valor={endereco} onChange={setEndereco} />
 
         {tipoPerfil === 'PROTETOR' && (
           <>
