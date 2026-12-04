@@ -5,7 +5,8 @@ import { renderPerfil } from './views/perfil.js';
 import { renderAdm } from './views/adm.js';
 import { renderUsuario } from './views/usuario.js';
 import { renderPadrinho } from './views/padrinho.js';
-
+import { renderLogin } from './views/login.js';
+import { renderCadastro } from './views/cadastro.js';
 const app = document.getElementById('app');
 const nomeOng = document.getElementById('ong-nome');
 const perfilBadge = document.getElementById('perfil-badge');
@@ -13,6 +14,8 @@ const trocarPerfil = document.getElementById('trocar-perfil');
 
 const ROTAS = {
   '': { perfil: null, render: renderPerfil },
+    login: { perfil: null, render: renderLogin },
+  cadastro: { perfil: null, render: renderCadastro },
   adm: { perfil: 'ADM', render: renderAdm },
   usuario: { perfil: 'USUARIO', render: renderUsuario },
   padrinho: { perfil: 'PADRINHO', render: renderPadrinho }
@@ -74,13 +77,7 @@ trocarPerfil.addEventListener('click', (evento) => {
 window.addEventListener('hashchange', render);
 
 window.addEventListener('DOMContentLoaded', async () => {
-  try {
-    const ong = await api.getOng();
-    nomeOng.textContent = ong.nome;
-  } catch {
-    /* mantém o nome padrão */
-  }
-
+ 
   if (!location.hash) {
     location.hash = '#/';
     return;
