@@ -165,3 +165,35 @@ export async function reativarAnimal(id) {
     ? mock.alterarStatusAnimal(id, 'ATIVO')
     : http(`/animais/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status: 'ATIVO' }) });
 }
+
+export async function obterPadrinhoId() {
+  const usuarios = await getUsuarios();
+  // TODO (grupo): usar o doador logado quando houver login.
+  return usuarios?.padrinhoAtual?.id ?? 'padrinho-1';
+}
+
+export async function listarAssinaturas(padrinhoId) {
+  if (USAR_MOCK) return mock.obterAssinaturas(padrinhoId);
+
+  // TODO (grupo): trocar por um endpoint que devolva valor mensal, próxima cobrança e situação reais.
+  const afilhados = await listarAfilhados(padrinhoId);
+  return afilhados.map((animal) => ({
+    id: `ass-${animal.id}-${padrinhoId}`,
+    animalId: animal.id,
+    padrinhoId,
+    valor: Number(animal.mensalidadeSugerida ?? 0),
+    inicio: null,
+    status: 'ATIVA',
+    canceladoEm: null
+  }));
+}
+
+export async function iniciarApadrinhamento({ animalId, padrinhoId, valor }) {
+  if (USAR_MOCK) return mock.criarAssinatura({ animalId, padrinhoId, valor });
+  return apadrinharAnimal(animalId, padrinhoId);
+}
+
+export async function cancelarApadrinhamento(assinatura) {
+  if (USAR_MOCK) return mock.cancelarAssinatura(assinatura.id);
+  return desapadrinharAnimal(assinatura.animalId, assinatura.padrinhoId);
+}

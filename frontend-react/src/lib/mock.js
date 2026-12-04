@@ -15,7 +15,7 @@ async function carregarJson(nome) {
 }
 
 function lerMutacoes() {
-  const vazio = { animais: [], doacoes: [], statusAnimais: {}, edicoes: {}, ong: null };
+  const vazio = { animais: [], doacoes: [], statusAnimais: {}, edicoes: {}, assinaturas: {}, ong: null };
   try {
     const bruto = localStorage.getItem(MUTACOES_KEY);
     return bruto ? { ...vazio, ...JSON.parse(bruto) } : vazio;
@@ -96,4 +96,65 @@ export async function inserirDoacao(doacao) {
   mutacoes.doacoes = [doacao, ...(mutacoes.doacoes || [])];
   salvarMutacoes(mutacoes);
   return doacao;
+}
+
+// ===== Assinaturas (apadrinhamentos mensais) =====
+
+export async function obterAssinaturas(padrinhoId) {
+  const base = await carregarJson('animais');
+  const mutacoes = lerMutacoes();
+
+  const original = base.flatMap((animal) =>
+    (animal.padrinhoIds || []).map((pid) => ({
+      id: `ass-${animal.id}-${pid}`,
+      animalId: animal.id,
+      padrinhoId: pid,
+      valor: Number(animal.mensalidadeSugerida ?? 50),
+      inicio: '2026-09-10',
+      status: 'ATIVA',
+      canceladoEm: null
+    }))
+  );
+
+  const alteracoes = mutacoes.assinaturas || {};
+  const idsOriginais = new Set(original.map((item) => item.id));
+  const todas = [
+    ...original.map((item) => ({ ...item, ...(alteracoes[item.id] || {}) })),
+    ...Object.values(alteracoes).filter((item) => !idsOriginais.has(item.id))
+  ];
+
+  return todas.filter((item) => String(item.padrinhoId) === String(padrinhoId));
+}
+
+export async function criarAssinatura({ animalId, padrinhoId, valor }) {
+  const mutacoes = lerMutacoes();
+  const id = `ass-${animalId}-${padrinhoId}`;
+  mutacoes.assinaturas = {
+    ...(mutacoes.assinaturas || {}),
+    [id]: {
+      id,
+      animalId,
+      padrinhoId,
+      valor: Number(valor),
+      inicio: new Date().toISOString().slice(0, 10),
+      status: 'ATIVA',
+      canceladoEm: null
+    }
+  };
+  salvarMutacoes(mutacoes);
+  return id;
+}
+
+export async function cancelarAssinatura(id) {
+  const mutacoes = lerMutacoes();
+  mutacoes.assinaturas = {
+    ...(mutacoes.assinaturas || {}),
+    [id]: {
+      ...(mutacoes.assinaturas?.[id] || {}),
+      id,
+      status: 'CANCELADA',
+      canceladoEm: new Date().toISOString().slice(0, 10)
+    }
+  };
+  salvarMutacoes(mutacoes);
 }
