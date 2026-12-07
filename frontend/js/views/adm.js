@@ -158,9 +158,8 @@ function renderAnimais(container, contexto) {
             <button class="btn btn-sm btn-ghost" type="button" data-ver="${esc(animal.id)}">Ver doações</button>
             <button class="btn btn-sm btn-ghost" type="button" data-editar="${esc(animal.id)}">Editar</button>
             ${animal.status === 'ATIVO'
-              ? `<button class="btn btn-sm ${animal.metaAtingida ? 'btn-danger' : 'btn-disabled'}" type="button"
-                        data-inativar="${esc(animal.id)}" ${animal.metaAtingida ? '' : 'disabled title="Disponível quando a meta for atingida"'}>Inativar</button>`
-              : '<span class="badge badge-muted">Inativado</span>'}`
+              ? `<button class="btn btn-sm btn-danger" type="button" data-inativar="${esc(animal.id)}">Inativar</button>`
+              : `<button class="btn btn-sm btn-primary" type="button" data-reativar="${esc(animal.id)}">Reativar</button>`}`
         })).join('')}</div>`
       : '<div class="empty-state"><p>Nenhum animal encontrado com esses filtros.</p></div>';
 
@@ -192,7 +191,9 @@ function renderAnimais(container, contexto) {
         if (!animal) return;
         const confirmou = await confirmar({
           titulo: 'Inativar animal',
-          mensagem: `Inativar ${animal.nome}? Ele deixará de aparecer para novas doações, mas o histórico permanece.`,
+          mensagem: animal.metaAtingida
+            ? `Inativar ${animal.nome}? Ele deixará de aparecer para novas doações, mas o histórico permanece.`
+            : `${animal.nome} ainda não atingiu a meta. Inativar mesmo assim? Ele deixará de aparecer para novas doações, mas o histórico permanece e você pode reativá-lo depois.`,
           textoConfirmar: 'Inativar',
           perigo: true
         });
@@ -201,6 +202,27 @@ function renderAnimais(container, contexto) {
         try {
           await api.inativarAnimal(animal.id);
           toast(`${animal.nome} foi inativado.`);
+          await renderAdm(contexto.app);
+        } catch (erro) {
+          toast(erro.message, 'erro');
+        }
+      });
+    });
+
+    lista.querySelectorAll('[data-reativar]').forEach((botao) => {
+      botao.addEventListener('click', async () => {
+        const animal = animais.find((item) => mesmoId(item.id, botao.dataset.reativar));
+        if (!animal) return;
+        const confirmou = await confirmar({
+          titulo: 'Reativar animal',
+          mensagem: `Reativar ${animal.nome}? Ele voltará a aparecer para novas doações.`,
+          textoConfirmar: 'Reativar'
+        });
+        if (!confirmou) return;
+
+        try {
+          await api.reativarAnimal(animal.id);
+          toast(`${animal.nome} foi reativado.`);
           await renderAdm(contexto.app);
         } catch (erro) {
           toast(erro.message, 'erro');

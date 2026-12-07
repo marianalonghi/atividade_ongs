@@ -1505,3 +1505,66 @@ body.modal-aberto {
   object-fit: cover;
   object-position: center 30%;
 }
+/* ===== Janela de doação: opções organizadas e campos do cartão ===== */
+.donation-form .opcoes {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 0.8rem 1rem 0.5rem;
+  margin: 0 0 1rem;
+  min-width: 0;
+}
+.donation-form .opcoes legend {
+  padding: 0 0.4rem;
+  font-size: 0.95rem;
+}
+.donation-form .opcao {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.6rem 0.8rem;
+  margin: 0 0 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  line-height: 1.35;
+  cursor: pointer;
+}
+.donation-form .opcao:hover {
+  border-color: var(--primary);
+}
+.donation-form .opcao:has(input:checked) {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+.donation-form .opcao:has(input:disabled) {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.donation-form .opcao input {
+  flex: 0 0 auto;
+  margin: 0.2rem 0 0;
+}
+
+.donation-form .cartao-campos {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 1rem;
+  margin: 0 0 1rem;
+  background: #fff;
+}
+.donation-form .cartao-campos .field {
+  margin-bottom: 0.7rem;
+}
+.donation-form .cartao-campos .linha-dupla {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.7rem;
+}
+.donation-form .cartao-campos .hint {
+  margin: 0.4rem 0 0;
+}
+.cartao-campos[hidden],
+.pix-box[hidden],
+.linha-dupla .field[hidden] {
+  display: none !important;
+}
