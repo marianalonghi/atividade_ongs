@@ -1568,3 +1568,43 @@ body.modal-aberto {
 .linha-dupla .field[hidden] {
   display: none !important;
 }
+
+/* ===== Lista de itens para doar ===== */
+.itens-lista {
+  list-style: none;
+  margin: 0.8rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.item-opcao {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  cursor: pointer;
+  font-weight: 600;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.item-opcao:hover {
+  border-color: var(--primary);
+}
+
+.item-opcao:has(input:checked) {
+  background: var(--primary-soft);
+  border-color: var(--primary-dark);
+  color: var(--primary-dark);
+}
+
+.item-opcao input {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  accent-color: var(--primary-dark);
+}

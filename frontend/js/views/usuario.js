@@ -1,6 +1,6 @@
 import * as api from '../api.js';
 import {
-  esc, fmtMoeda, fmtData, animalCard, abrirModal, barraProgresso, ICONE_PATA
+  esc, fmtMoeda, fmtData, animalCard, abrirModal, fecharModal, toast, barraProgresso, ICONE_PATA
 } from '../components.js';
 import { abrirDoacao } from '../doacao-modal.js';
 import { mesmoId } from '../ids.js';
@@ -108,6 +108,62 @@ export async function renderUsuario(app) {
     });
   }
 
+  function abrirItens(animal) {
+    const lista = (Array.isArray(animal.itens) && animal.itens.length ? animal.itens : (animal.necessidades || []))
+      .map((item) => (typeof item === 'string' ? { nome: item } : item))
+      .filter((item) => item && item.nome && item.status !== 'DOADO');
+
+    abrirModal({
+      titulo: `Itens para ${animal.nome}`,
+      conteudo: lista.length
+        ? `
+          <p class="muted">Escolha o que você quer levar para ${esc(animal.nome)}.</p>
+          <form id="form-itens">
+            <ul class="itens-lista">
+              ${lista.map((item, indice) => `
+                <li>
+                  <label class="item-opcao">
+                    <input type="checkbox" name="item" value="${indice}">
+                    <span>${esc(item.nome)}</span>
+                  </label>
+                </li>`).join('')}
+            </ul>
+            <div class="detalhe-bloco">
+              <h4>Como entregar</h4>
+              <p>${esc(ong.nome)}</p>
+              ${ong.telefone ? `<p>Tel: ${esc(ong.telefone)}</p>` : ''}
+              ${ong.endereco ? `<p>${esc(ong.endereco)}</p>` : ''}
+            </div>
+            <div class="modal-actions">
+              <button class="btn btn-ghost" type="button" data-cancelar>Cancelar</button>
+              <button class="btn btn-primary" type="submit">Confirmar itens</button>
+            </div>
+          </form>`
+        : '<div class="empty-state"><p>Nenhum item cadastrado para este animal.</p></div>',
+      onMount(modal) {
+        const form = modal.querySelector('#form-itens');
+        if (!form) return;
+
+        modal.querySelector('[data-cancelar]').addEventListener('click', fecharModal);
+
+        form.addEventListener('submit', (evento) => {
+          evento.preventDefault();
+          const escolhidos = [...form.querySelectorAll('input[name="item"]:checked')]
+            .map((campo) => lista[Number(campo.value)]);
+
+          if (!escolhidos.length) {
+            toast('Escolha pelo menos um item.', 'erro');
+            return;
+          }
+
+          // TODO (back-end): enviar os itens escolhidos para a API.
+          fecharModal();
+          toast(`Obrigado! Você escolheu: ${escolhidos.map((item) => item.nome).join(', ')}.`);
+        });
+      }
+    });
+  }
+
   function renderAnimais(container) {
     const filtros = { busca: '', ordem: 'padrao', urgentes: false };
 
@@ -164,6 +220,7 @@ export async function renderUsuario(app) {
         ? `<div class="grid">${visiveis.map((animal) => animalCard(animal, {
             acoes: `
               <button class="btn btn-ghost btn-sm" type="button" data-detalhes="${esc(animal.id)}">Ver detalhes</button>
+              <button class="btn btn-ghost btn-sm" type="button" data-itens="${esc(animal.id)}">Ver itens</button>
               <button class="btn btn-primary btn-sm" type="button" data-doar="${esc(animal.id)}">Doar para ${esc(animal.nome)}</button>`
           })).join('')}</div>`
         : '<div class="empty-state"><p>Nenhum animal encontrado com esses filtros.</p></div>';
@@ -172,6 +229,13 @@ export async function renderUsuario(app) {
         botao.addEventListener('click', () => {
           const animal = animais.find((item) => mesmoId(item.id, botao.dataset.doar));
           if (animal) doar(animal);
+        });
+      });
+
+      lista.querySelectorAll('[data-itens]').forEach((botao) => {
+        botao.addEventListener('click', () => {
+          const animal = animais.find((item) => mesmoId(item.id, botao.dataset.itens));
+          if (animal) abrirItens(animal);
         });
       });
 
