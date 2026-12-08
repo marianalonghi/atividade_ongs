@@ -1608,3 +1608,24 @@ body.modal-aberto {
   flex: 0 0 auto;
   accent-color: var(--primary-dark);
 }
+
+/* ===== Campo de itens no painel da ONG ===== */
+.itens-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.item-linha {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.item-linha input {
+  flex: 1;
+}
+
+.field > [data-item-adicionar] {
+  align-self: flex-start;
+}
