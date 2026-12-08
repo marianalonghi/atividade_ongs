@@ -72,6 +72,49 @@ function renderAba(container, aba, contexto) {
   return renderPerfilOng(container, contexto);
 }
 
+function linhaItem(nome = '') {
+  return `
+    <div class="item-linha">
+      <input name="item" maxlength="80" placeholder="Ex.: Ração 10 kg" value="${esc(nome)}">
+      <button class="icon-btn" type="button" data-item-remover aria-label="Remover item">&times;</button>
+    </div>`;
+}
+
+function campoItens(itens = []) {
+  const linhas = (itens.length ? itens : [''])
+    .map((item) => linhaItem(typeof item === 'string' ? item : item.nome))
+    .join('');
+  return `
+    <div class="field full" data-itens-campo>
+      <span>Itens para doação (o doador escolhe o que quer levar)</span>
+      <div class="itens-editor" data-itens-lista>${linhas}</div>
+      <button class="btn btn-ghost btn-sm" type="button" data-item-adicionar>+ Adicionar item</button>
+    </div>`;
+}
+
+function ligarCampoItens(raiz) {
+  const campo = raiz.querySelector('[data-itens-campo]');
+  if (!campo) return;
+  const lista = campo.querySelector('[data-itens-lista]');
+
+  campo.querySelector('[data-item-adicionar]').addEventListener('click', () => {
+    lista.insertAdjacentHTML('beforeend', linhaItem());
+    lista.lastElementChild.querySelector('input').focus();
+  });
+
+  lista.addEventListener('click', (evento) => {
+    const botao = evento.target.closest('[data-item-remover]');
+    if (botao) botao.closest('.item-linha').remove();
+  });
+}
+
+function lerItens(raiz) {
+  return [...raiz.querySelectorAll('input[name="item"]')]
+    .map((campo) => campo.value.trim())
+    .filter(Boolean)
+    .map((nome) => ({ nome, status: 'DISPONIVEL' }));
+}
+
 function abrirEdicao(animal) {
   abrirModal({
     titulo: `Editar ${animal.nome}`,
@@ -84,6 +127,7 @@ function abrirEdicao(animal) {
         <label class="field"><span>Meta de arrecadação (R$)</span><input name="meta" type="number" min="1" step="0.01" required value="${esc(animal.meta)}"></label>
         <label class="field full"><span>Descrição</span><textarea name="descricao" required>${esc(animal.descricao)}</textarea></label>
         <label class="field full"><span>Necessidades (separadas por vírgula)</span><input name="necessidades" value="${esc((animal.necessidades || []).join(', '))}"></label>
+        ${campoItens(animal.itens || [])}
         <label class="filtro-check full"><input type="checkbox" name="urgente" ${animal.urgente ? 'checked' : ''}> Caso urgente</label>
         <label class="field full"><span>Foto do animal (opcional)</span><input name="foto" type="file" accept="image/*"></label>
         <div class="modal-actions full">
@@ -92,9 +136,11 @@ function abrirEdicao(animal) {
         </div>
       </form>`,
     onMount(modal) {
+      ligarCampoItens(modal);
       modal.querySelector('[data-cancelar]').addEventListener('click', fecharModal);
       modal.querySelector('#form-editar').addEventListener('submit', (evento) => {
         evento.preventDefault();
+        // TODO (back-end): salvar os itens com lerItens(modal), que devolve { nome, status } para cada item.
         // TODO (grupo): criar api.atualizarAnimal (PUT /animais/{id}) e salvar aqui.
         toast('Edição ainda não implementada (tela de demonstração).', 'erro');
       });
@@ -266,6 +312,7 @@ function renderNovoAnimal(container, contexto) {
         <label class="field"><span>Meta de arrecadação (R$)</span><input name="meta" type="number" min="1" step="0.01" required placeholder="1200"></label>
         <label class="field full"><span>Descrição</span><textarea name="descricao" required placeholder="História e situação do animal"></textarea></label>
         <label class="field full"><span>Necessidades (separadas por vírgula)</span><input name="necessidades" placeholder="Ração, consultas, castração"></label>
+        ${campoItens()}
         <label class="filtro-check full"><input type="checkbox" name="urgente"> Caso urgente</label>
         <label class="field full"><span>Foto do animal (opcional)</span><input name="foto" type="file" accept="image/*"></label>
       </div>
@@ -273,6 +320,8 @@ function renderNovoAnimal(container, contexto) {
         <button class="btn btn-primary" type="submit">Cadastrar animal</button>
       </div>
     </form>`;
+
+  ligarCampoItens(container);
 
   container.querySelector('#form-animal').addEventListener('submit', async (evento) => {
     evento.preventDefault();
@@ -290,6 +339,8 @@ function renderNovoAnimal(container, contexto) {
           .map((item) => item.trim())
           .filter(Boolean),
         urgente: dados.urgente === 'on',
+        // TODO (back-end): salvar os itens do animal. O front envia { nome, status } para cada item.
+        itens: lerItens(container),
         // TODO (grupo): enviar a foto (dados.foto) para o back-end.
         mensalidadeSugerida: 50
       });
