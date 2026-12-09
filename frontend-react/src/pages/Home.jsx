@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import * as api from '../lib/api.js';
 import { PERFIS, getPerfil, setPerfil } from '../lib/state.js';
+import { ESPECIES, ESPECIES_PLURAL } from '../constantes.js';
 import AnimalCard from '../components/AnimalCard.jsx';
 
 const ICONES = {
@@ -27,12 +28,19 @@ function rolarPara(id) {
 export default function Home() {
   const navigate = useNavigate();
   const atual = getPerfil();
-  const [destaques, setDestaques] = useState([]);
+  const [animais, setAnimais] = useState([]);
+  const [filtro, setFiltro] = useState('Todos');
 
   useEffect(() => {
     let ativo = true;
     api.listarAnimais({ status: 'ATIVO' })
-      .then((lista) => { if (ativo) setDestaques(lista.slice(0, 3)); })
+      .then((lista) => {
+        if (!ativo) return;
+        const urgentesPrimeiro = [...lista].sort(
+          (a, b) => Number(Boolean(b.urgente)) - Number(Boolean(a.urgente))
+        );
+        setAnimais(urgentesPrimeiro);
+      })
       .catch(() => {});
     return () => { ativo = false; };
   }, []);
@@ -42,31 +50,19 @@ export default function Home() {
     navigate(`/${chave.toLowerCase()}`);
   }
 
+  const especiesAtivas = ESPECIES.filter((e) => animais.some((a) => a.especie === e));
+  const visiveis = filtro === 'Todos' ? animais : animais.filter((a) => a.especie === filtro);
+
   return (
     <>
       <section className="hero">
         <div>
-          <h1>Pedidos e doações em um só lugar</h1>
-          <p>Reunimos em um único site os pedidos de ajuda financeira para o tratamento de animais.</p>
+          <h1>Ajude animais que precisam de tratamento</h1>
+          <p>Aqui, ONGs e tutores publicam pedidos de ajuda, dando voz a quem não pode pedir. Escolha uma história e transforme uma vida com a sua doação.</p>
           <div className="hero-acoes">
-            <button className="btn btn-light" type="button" onClick={() => rolarPara('sobre')}>Sobre</button>
-            <Link className="btn btn-outline-light" to="/login">Login / Criar conta</Link>
+            <button className="btn btn-light" type="button" onClick={() => rolarPara('aguardando')}>Quero doar</button>
+            <Link className="btn btn-outline-light" to="/login">Publicar pedido de ajuda</Link>
           </div>
-        </div>
-      </section>
-
-      <section className="galeria">
-        <img src="/img/hero-cachorro.jpg" alt="Filhote de cachorro branco deitado na grama" />
-        <img src="/img/hero-gato.jpg" alt="Gatinho laranja sentado" />
-        <img src="/img/hero-coelho.jpg" alt="Coelho cinza" />
-      </section>
-
-      <section className="sobre" id="sobre">
-        <img className="sobre-foto" src="/img/sobre.jpg" alt="Cachorro e gato dormindo juntos" />
-        <div>
-          <h2>Sobre</h2>
-          <p>A Central Pets tem o propósito de reunir em um único site pedidos de ajuda financeira para tratar animais. Por meio de um cadastro e fornecimento de informações, diversos agentes do bem como ONGs, abrigos, protetores independentes e tutores de animais podem fazer seus pedidos para captar recursos e proporcionar o tratamento que seus animaizinhos precisam.</p>
-          <p>Pessoas interessadas em contribuir financeiramente têm a oportunidade de visualizar os pedidos concentrados no mesmo site, facilitando o processo de doação.</p>
         </div>
       </section>
 
@@ -74,24 +70,41 @@ export default function Home() {
         <h2>Como funciona</h2>
         <div className="como-grid">
           <article className="como-card">
-            <h3>Doador</h3>
-            <p>Acesse o site e visualize cards de alguns animais que precisam de ajuda.</p>
-            <p>Para doar ou visualizar mais anúncios, clique no botão Login / Criar Conta, logo no início desta página. Selecione o perfil Doador e complete o cadastro.</p>
-            <p>Ao abrir a página com os pedidos de ajuda, escolha o card correspondente ao animal que você deseja ajudar e clique sobre o botão Doar. Em seguida, siga os passos para pagamento.</p>
+            <h3>Para doadores</h3>
+            <ul>
+              <li>Explore os casos e veja o que cada animal precisa.</li>
+              <li>Doe um valor financeiro ou itens (ração, remédios, etc).</li>
+              <li>Acompanhe o status do tratamento e a meta.</li>
+            </ul>
           </article>
           <article className="como-card">
-            <h3>ONG/Protetor/Tutor</h3>
-            <p>Para fazer um pedido de ajuda com o objetivo de tratar um animal, cadastre-se clicando em Criar Conta, no início desta página. Selecione o perfil ONG/Protetor/Tutor e digite os dados solicitados.</p>
-            <p>Em seguida, preencha a aba referente às informações do animal que precisa de ajuda e pronto! É só publicar!</p>
+            <h3>Para ONGs e tutores</h3>
+            <ul>
+              <li>Crie sua conta e cadastre o perfil do animal.</li>
+              <li>Informe a situação, a meta e os itens necessários.</li>
+              <li>Publique o pedido e receba apoio direto.</li>
+            </ul>
           </article>
         </div>
       </section>
 
-      {destaques.length > 0 && (
+      {animais.length > 0 && (
         <section className="aguardando" id="aguardando">
-          <h2>Aguardando ajuda</h2>
+          <h2>Aguardando sua ajuda</h2>
+          <div className="filtro-especies">
+            {['Todos', ...especiesAtivas].map((e) => (
+              <button
+                key={e}
+                type="button"
+                className={`chip ${filtro === e ? 'ativo' : ''}`}
+                onClick={() => setFiltro(e)}
+              >
+                {e === 'Todos' ? 'Todos' : ESPECIES_PLURAL[e]}
+              </button>
+            ))}
+          </div>
           <div className="grid">
-            {destaques.map((animal) => (
+            {visiveis.map((animal) => (
               <AnimalCard key={animal.id} animal={animal}>
                 <Link className="btn btn-primary btn-sm" to="/login">Quero ajudar</Link>
               </AnimalCard>
