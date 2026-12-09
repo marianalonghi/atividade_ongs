@@ -3,6 +3,10 @@ import BarraProgresso from './BarraProgresso.jsx';
 import IconePata from './IconePata.jsx';
 
 export default function AnimalCard({ animal, children }) {
+  const dadosAnimal = [animal.especie, animal.genero, animal.idade, animal.ongNome]
+    .filter(Boolean)
+    .join(' • ');
+
   return (
     <article className="card animal-card">
       <div className="animal-photo">
@@ -15,13 +19,12 @@ export default function AnimalCard({ animal, children }) {
         <div className="animal-head">
           <div className="animal-id">
             <h3>{animal.nome}</h3>
-            <p className="muted">{animal.especie} · {animal.idade}</p>
+            <p className="muted">{dadosAnimal}</p>
           </div>
           {animal.status === 'ATIVO'
             ? <span className="badge badge-ok">Ativo</span>
             : <span className="badge badge-muted">Inativo</span>}
         </div>
-        {animal.ongNome && <p className="animal-meta">{animal.ongNome}</p>}
         {animal.publicadoEm && (
           <p className="animal-meta">Publicado em {fmtData(animal.publicadoEm)}</p>
         )}
