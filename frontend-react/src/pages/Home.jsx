@@ -70,7 +70,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="como">
+      <section className="como" id="como-funciona">
         <h2>Como funciona</h2>
         <div className="como-grid">
           <article className="como-card">
@@ -88,7 +88,7 @@ export default function Home() {
       </section>
 
       {destaques.length > 0 && (
-        <section className="aguardando">
+        <section className="aguardando" id="aguardando">
           <h2>Aguardando ajuda</h2>
           <div className="grid">
             {destaques.map((animal) => (

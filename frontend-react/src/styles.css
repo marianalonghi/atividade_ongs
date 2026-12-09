@@ -1545,3 +1545,32 @@ body.modal-aberto {
   text-transform: uppercase;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 }
+.nav-principal {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.nav-link {
+  color: inherit;
+  text-decoration: none;
+  font-weight: 500;
+  padding: 0.3rem 0.1rem;
+  border-bottom: 2px solid transparent;
+}
+
+.nav-link:hover {
+  color: var(--primary);
+}
+
+.nav-link.ativo {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+}
+
+.como,
+.aguardando {
+  scroll-margin-top: 5rem;
+}
