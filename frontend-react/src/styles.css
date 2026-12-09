@@ -389,12 +389,12 @@ main {
   display: block;
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--primary), #4fae83);
+  background: var(--primary);
   transition: width 0.3s ease;
 }
 
 .progress.full > span {
-  background: linear-gradient(90deg, var(--primary-dark), var(--accent));
+  background: var(--primary-dark);
 }
 
 /* ---------- Profile selection ---------- */
@@ -1534,4 +1534,14 @@ body.modal-aberto {
 }
 .form-actions.full {
   justify-content: flex-end;
+}
+.animal-card .badge-urgente {
+  background: #d92d20;
+  color: #fff;
+  border: 1.5px solid #fff;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 }
