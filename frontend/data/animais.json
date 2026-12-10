@@ -2,6 +2,7 @@
   {
     "id": "animal-1",
     "nome": "Mel",
+    "foto": "img/animais/mel.jpg",
     "especie": "Cachorro",
     "idade": "3 anos",
     "descricao": "Resgatada em situação de rua. Está em tratamento para uma infecção de pele e precisa de ração especial e consultas.",
@@ -14,6 +15,7 @@
   {
     "id": "animal-2",
     "nome": "Thor",
+    "foto": "img/animais/thor.jpg",
     "especie": "Gato",
     "idade": "2 anos",
     "descricao": "Gato resgatado de um terreno abandonado. Sociável e aguardando castração e acompanhamento veterinário.",
@@ -26,6 +28,7 @@
   {
     "id": "animal-3",
     "nome": "Nina",
+    "foto": "img/animais/nina.jpg",
     "especie": "Cachorra",
     "idade": "5 anos",
     "descricao": "Precisa de cirurgia ortopédica na pata traseira após um acidente. Já possui parte do valor arrecadado.",
@@ -38,6 +41,8 @@
   {
     "id": "animal-4",
     "nome": "Bidu",
+    "foto": "img/animais/bidu.jpg",
+    "urgente": true,
     "especie": "Gato",
     "idade": "1 ano",
     "descricao": "Filhote resgatado com a ninhada. Precisa completar o protocolo de vacinas e vermifugação.",
@@ -50,6 +55,8 @@
   {
     "id": "animal-5",
     "nome": "Luna",
+    "foto": "img/animais/luna.jpg",
+    "urgente": true,
     "especie": "Cadela",
     "idade": "4 anos",
     "descricao": "Resgatada em uma obra. Está no abrigo e precisa de ração e um espaço confortável enquanto aguarda adoção.",
@@ -62,6 +69,7 @@
   {
     "id": "animal-6",
     "nome": "Pipoca",
+    "foto": "img/animais/pipoca.jpg",
     "especie": "Gato",
     "idade": "6 anos",
     "descricao": "Tratamento concluído com sucesso. Meta atingida e animal inativado, aguardando adoção.",
