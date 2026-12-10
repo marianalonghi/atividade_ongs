@@ -6,6 +6,7 @@ import AnimalCard from '../components/AnimalCard.jsx';
 import DetalhesAnimal from '../components/DetalhesAnimal.jsx';
 import DoacaoModal from '../components/DoacaoModal.jsx';
 import { fmtData, fmtMoeda } from '../utils.js';
+import { especiesAnunciadas, filtrarEOrdenar } from '../filtros.js';
 
 function normalizar(texto) {
   return String(texto ?? '')
@@ -28,6 +29,7 @@ export default function Usuario() {
   const [busca, setBusca] = useState('');
   const [ordem, setOrdem] = useState('padrao');
   const [urgentes, setUrgentes] = useState(false);
+  const [especie, setEspecie] = useState('');
   const [detalhes, setDetalhes] = useState(null);
   const [doando, setDoando] = useState(null);
 
@@ -49,23 +51,12 @@ export default function Usuario() {
     [dados]
   );
 
-  const visiveis = useMemo(() => {
-    const termo = normalizar(busca);
-    let lista = ativos.filter((animal) => {
-      if (urgentes && !animal.urgente) return false;
-      if (!termo) return true;
-      return normalizar(`${animal.nome} ${animal.descricao} ${animal.ongNome || ''}`).includes(termo);
-    });
+  const especies = useMemo(() => especiesAnunciadas(ativos), [ativos]);
 
-    if (ordem === 'nome') {
-      lista = [...lista].sort((a, b) => String(a.nome).localeCompare(String(b.nome), 'pt-BR'));
-    } else if (ordem === 'menor') {
-      lista = [...lista].sort((a, b) => (a.percentual ?? 0) - (b.percentual ?? 0));
-    } else if (ordem === 'meta') {
-      lista = [...lista].sort((a, b) => (b.meta ?? 0) - (a.meta ?? 0));
-    }
-    return lista;
-  }, [ativos, busca, ordem, urgentes]);
+  const visiveis = useMemo(
+    () => filtrarEOrdenar(ativos, { busca, ordem, urgentes, especie }),
+    [ativos, busca, ordem, urgentes, especie]
+  );
 
   if (getPerfil() !== 'USUARIO') return <Navigate to="/" replace />;
 
@@ -90,6 +81,7 @@ export default function Usuario() {
     setBusca('');
     setOrdem('padrao');
     setUrgentes(false);
+    setEspecie('');
   }
 
   return (
@@ -126,10 +118,10 @@ export default function Usuario() {
         <section>
           <div className="filtros">
             <label className="field">
-              <span>Buscar</span>
+              <span>Buscar por nome</span>
               <input
                 type="search"
-                placeholder="Nome, descrição ou campanha"
+                placeholder="Nome do animal"
                 value={busca}
                 onChange={(evento) => setBusca(evento.target.value)}
               />
@@ -141,6 +133,16 @@ export default function Usuario() {
                 <option value="nome">Nome (A–Z)</option>
                 <option value="menor">Menos arrecadado primeiro</option>
                 <option value="meta">Maior meta</option>
+                <option value="urgentes">Casos urgentes</option>
+                <option value="recentes">Anúncios mais recentes</option>
+                <option value="antigos">Anúncios mais antigos</option>
+              </select>
+            </label>
+            <label className="field">
+              <span>Espécie</span>
+              <select value={especie} onChange={(evento) => setEspecie(evento.target.value)}>
+                <option value="">Todas</option>
+                {especies.map((e) => <option key={e} value={e}>{e}</option>)}
               </select>
             </label>
             <label className="filtro-check">
