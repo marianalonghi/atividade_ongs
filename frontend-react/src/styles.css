@@ -1534,4 +1534,111 @@ body.modal-aberto {
 }
 .form-actions.full {
   justify-content: flex-end;
+}  
+
+/* ===== Card do animal: descrição em 3 linhas e necessidades ===== */
+.animal-desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.animal-needs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.animal-needs-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.chips-lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.chip-need {
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  border-radius: 999px;
+  padding: 0.2rem 0.65rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.chip-more {
+  background: #eef2f0;
+  color: var(--muted);
+}
+
+/* ===== Lista de itens para o doador escolher ===== */
+.itens-lista {
+  list-style: none;
+  margin: 0.8rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.item-opcao {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  cursor: pointer;
+  font-weight: 600;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.item-opcao:hover {
+  border-color: var(--primary);
+}
+
+.item-opcao:has(input:checked) {
+  background: var(--primary-soft);
+  border-color: var(--primary-dark);
+  color: var(--primary-dark);
+}
+
+.item-opcao input {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  accent-color: var(--primary-dark);
+}
+
+/* ===== Campo de itens no painel da ONG ===== */
+.itens-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.item-linha {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.item-linha input {
+  flex: 1;
+}
+
+.field > .btn-adicionar-item {
+  align-self: flex-start;
 }
