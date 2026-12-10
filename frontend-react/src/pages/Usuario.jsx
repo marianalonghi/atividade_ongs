@@ -232,3 +232,103 @@ export default function Usuario() {
               <div className="stat-label">Total doado (R$)</div>
               <div className="stat-value">{fmtMoeda(totalDoado)}</div>
             </div>
+                        <div className="stat">
+              <div className="stat-label">Doações avulsas</div>
+              <div className="stat-value">{minhas.length}</div>
+            </div>
+          </div>
+
+          {minhas.length > 0 ? (
+            <div className="card table-wrap">
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th>Data</th>
+                    <th>Cód</th>
+                    <th>Animal</th>
+                    <th>Campanha</th>
+                    <th>Forma de pagamento</th>
+                    <th>Valor (R$)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {minhas.map((doacao) => {
+                    const animal = mapaAnimais.get(String(doacao.animalId));
+                    return (
+                      <tr key={doacao.id}>
+                        <td>{fmtData(doacao.data)}</td>
+                        <td>{doacao.id}</td>
+                        <td>{animal?.nome || '—'}</td>
+                        <td>{animal?.campanha || '—'}</td>
+                        <td>{rotuloForma(doacao)}</td>
+                        <td className="valor">{fmtMoeda(doacao.valor)}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className="empty-state">
+              <p>Você ainda não fez nenhuma doação avulsa.</p>
+            </div>
+          )}
+
+          <p className="hint small">
+            Os apadrinhamentos (doações mensais) aparecem na aba Meus apadrinhamentos. Demonstração: sem login,
+            aparecem todas as doações avulsas dos dados de exemplo.
+          </p>
+        </section>
+      )}
+
+      {aba === 'apadrinhamentos' && <AbaApadrinhamentos />}
+
+      {buscandoOng && (
+        <Modal titulo="Buscar por ONG/Tutor" onFechar={() => setBuscandoOng(false)}>
+          {ongsComAnuncios.length > 0 ? (
+            <div style={{ display: 'grid', gap: '0.5rem' }}>
+              <button className="btn btn-ghost" type="button" onClick={() => escolherOng('')}>
+                Todas as ONGs e tutores
+              </button>
+              {ongsComAnuncios.map((item) => (
+                <button
+                  key={item.nome}
+                  className="btn btn-ghost"
+                  type="button"
+                  onClick={() => escolherOng(item.nome)}
+                >
+                  {item.nome} · {item.total} {item.total === 1 ? 'animal' : 'animais'}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="empty-state">
+              <p>Nenhuma ONG ou tutor com anúncios publicados.</p>
+            </div>
+          )}
+        </Modal>
+      )}
+
+      {detalhes && (
+        <DetalhesAnimal
+          animal={detalhes}
+          ong={ong}
+          onFechar={() => setDetalhes(null)}
+          onDoar={() => {
+            setDoando(detalhes);
+            setDetalhes(null);
+          }}
+        />
+      )}
+
+      {doando && (
+        <DoacaoModal
+          animal={doando}
+          ong={ong}
+          onFechar={() => setDoando(null)}
+          onConcluir={carregar}
+        />
+      )}
+    </>
+  );
+}
