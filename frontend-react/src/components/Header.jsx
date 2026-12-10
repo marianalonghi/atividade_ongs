@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { PERFIS, getPerfil, limparPerfil } from '../lib/state.js';
+import { useAuth } from '../contexts/AuthContext.jsx';
+import { PERFIS, rotaDoPerfil } from '../lib/state.js';
 import IconePata from './IconePata.jsx';
 
 const SECOES = [
@@ -11,9 +12,8 @@ const SECOES = [
 export default function Header() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const perfil = getPerfil();
+  const { usuario, perfil, estaAutenticado, logout } = useAuth();
   const info = perfil ? PERFIS[perfil] : null;
-  const emPainel = pathname === '/adm' || pathname === '/usuario';
   const naHome = pathname === '/';
   const [ativa, setAtiva] = useState('');
 
@@ -32,9 +32,9 @@ export default function Header() {
     return () => window.removeEventListener('scroll', atualizar);
   }, [naHome]);
 
-  function sair(evento) {
+  async function sair(evento) {
     evento.preventDefault();
-    limparPerfil();
+    await logout();
     navigate('/');
   }
 
@@ -49,6 +49,8 @@ export default function Header() {
     setAtiva(id);
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
   }
+
+  const rotaPainel = rotaDoPerfil(perfil);
 
   return (
     <header className="site-header">
@@ -70,12 +72,20 @@ export default function Header() {
                   {item.rotulo}
                 </a>
               ))}
-              <Link className="btn btn-primary btn-sm" to="/login">Login / Criar conta</Link>
+              {estaAutenticado ? (
+                <Link className="btn btn-primary btn-sm" to={rotaPainel}>Meu painel</Link>
+              ) : (
+                <Link className="btn btn-primary btn-sm" to="/login">Login / Criar conta</Link>
+              )}
             </nav>
           )}
-          {emPainel && info && <span className="badge">{info.label}</span>}
-          {emPainel && info && (
-            <a href="#/" className="link" onClick={sair}>Sair</a>
+          {estaAutenticado && info && (
+            <>
+              <span className="badge" title={usuario?.email || ''}>
+                {usuario?.nome ? `${usuario.nome} · ${info.label}` : info.label}
+              </span>
+              <a href="#/" className="link" onClick={sair}>Sair</a>
+            </>
           )}
         </div>
       </div>

@@ -1,110 +1,167 @@
 import { CONFIG } from './config.js';
-import * as mock from './mock.js';
 import { mesmoId } from './ids.js';
+import { getToken, limparSessao } from './state.js';
 
-const USAR_MOCK = CONFIG.USE_MOCK;
+let onNaoAutorizado = null;
+
+export function registrarHandlerNaoAutorizado(handler) {
+  onNaoAutorizado = handler;
+}
+
+function extrairMensagemErro(corpo, fallback) {
+  if (!corpo || typeof corpo !== 'object') return fallback;
+  if (corpo.campos && typeof corpo.campos === 'object') {
+    const detalhes = Object.values(corpo.campos).filter(Boolean);
+    if (detalhes.length > 0) return detalhes.join(' ');
+  }
+  return corpo.mensagem || corpo.message || corpo.detail || fallback;
+}
 
 async function http(caminho, opcoes = {}) {
-  const requisicao = { ...opcoes };
+  const { ignorar401 = false, headers: headersCustom = {}, ...resto } = opcoes;
+  const headers = { ...headersCustom };
 
-  if (opcoes.body !== undefined) {
-    requisicao.headers = {
-      'Content-Type': 'application/json',
-      ...(opcoes.headers || {})
-    };
+  if (resto.body !== undefined && !headers['Content-Type']) {
+    headers['Content-Type'] = 'application/json';
   }
 
-  const resposta = await fetch(`${CONFIG.BASE_URL}${caminho}`, requisicao);
+  const token = getToken();
+  if (token && !headers.Authorization) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
+  const resposta = await fetch(`${CONFIG.BASE_URL}${caminho}`, {
+    ...resto,
+    headers
+  });
 
   if (!resposta.ok) {
     let mensagem = `Erro ${resposta.status} ao chamar ${caminho}.`;
     try {
       const corpo = await resposta.json();
-      mensagem = corpo.mensagem || corpo.message || corpo.detail || mensagem;
+      mensagem = extrairMensagemErro(corpo, mensagem);
     } catch {
       /* resposta sem corpo JSON */
     }
-    throw new Error(mensagem);
+
+    if (resposta.status === 401 && !ignorar401) {
+      limparSessao();
+      if (typeof onNaoAutorizado === 'function') {
+        onNaoAutorizado();
+      }
+    }
+
+    const erro = new Error(mensagem);
+    erro.status = resposta.status;
+    throw erro;
   }
 
   if (resposta.status === 204) return null;
   return resposta.json();
 }
 
-function enriquecerAnimal(animal, doacoes) {
-  const arrecadado = doacoes
-    .filter((d) => mesmoId(d.animalId, animal.id) && d.status !== 'CANCELADA')
-    .reduce((soma, d) => soma + Number(d.valor || 0), 0);
-  const meta = Number(animal.meta || 0);
-  const percentual = meta > 0 ? Math.min(100, Math.round((arrecadado / meta) * 100)) : 0;
+/* ===== Autenticação ===== */
 
-  return {
-    ...animal,
-    arrecadado,
-    percentual,
-    metaAtingida: meta > 0 && arrecadado >= meta
-  };
+export async function login(email, senha) {
+  return http('/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ email, senha }),
+    ignorar401: true
+  });
 }
 
+export async function registrar({ nome, email, senha, telefone }) {
+  return http('/auth/registrar', {
+    method: 'POST',
+    body: JSON.stringify({
+      nome,
+      email,
+      senha,
+      telefone: telefone || null
+    }),
+    ignorar401: true
+  });
+}
+
+export async function me() {
+  return http('/auth/me');
+}
+
+export async function logout() {
+  return http('/auth/logout', { method: 'POST', ignorar401: true });
+}
+
+/* ===== Usuários ===== */
+
+export async function listarUsuarios() {
+  return http('/usuarios/todos');
+}
+
+export async function atualizarMe({ nome, telefone }) {
+  return http('/usuarios/me', {
+    method: 'PATCH',
+    body: JSON.stringify({ nome, telefone })
+  });
+}
+
+export async function alterarSenha({ senhaAtual, novaSenha }) {
+  return http('/usuarios/me/senha', {
+    method: 'PUT',
+    body: JSON.stringify({ senhaAtual, novaSenha })
+  });
+}
+
+/* ===== ONG ===== */
+
 export async function getOng() {
-  return USAR_MOCK ? mock.obterOng() : http('/ong');
+  return http('/ong');
 }
 
 export async function atualizarOng(dados) {
-  return USAR_MOCK
-    ? mock.atualizarOng(dados)
-    : http('/ong', { method: 'PUT', body: JSON.stringify(dados) });
+  return http('/ong', { method: 'PUT', body: JSON.stringify(dados) });
 }
 
-export async function getUsuarios() {
-  return USAR_MOCK ? mock.obterUsuarios() : http('/usuarios');
-}
+/* ===== Animais ===== */
 
 export async function listarAnimais(filtro = {}) {
-  let animais;
-  let doacoes;
-
-  if (USAR_MOCK) {
-    animais = await mock.obterAnimaisBrutos();
-    doacoes = await mock.obterDoacoesBrutas();
-  } else {
-    animais = await http('/animais');
-    doacoes = await http('/doacoes');
+  let lista = await http('/animais');
+  if (filtro.status) {
+    lista = lista.filter((animal) => animal.status === filtro.status);
   }
-
-  let lista = animais.map((animal) => enriquecerAnimal(animal, doacoes));
-  if (filtro.status) lista = lista.filter((animal) => animal.status === filtro.status);
   return lista;
 }
 
 export async function obterAnimal(id) {
-  const animais = await listarAnimais();
-  return animais.find((animal) => mesmoId(animal.id, id)) || null;
+  return http(`/animais/${id}`);
 }
 
 export async function criarAnimal(dados) {
   const payload = { ...dados, status: 'ATIVO' };
-
-  if (USAR_MOCK) {
-    const animal = { id: `animal-${Date.now()}`, ...payload };
-    return mock.inserirAnimal(animal);
-  }
-
   return http('/animais', { method: 'POST', body: JSON.stringify(payload) });
 }
 
-export async function inativarAnimal(id) {
-  const animal = await obterAnimal(id);
-  if (!animal) throw new Error('Animal não encontrado.');
-  
-  return USAR_MOCK
-    ? mock.alterarStatusAnimal(id, 'INATIVO')
-    : http(`/animais/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status: 'INATIVO' }) });
+export async function atualizarAnimal(id, dados) {
+  return http(`/animais/${id}`, { method: 'PUT', body: JSON.stringify(dados) });
 }
 
-export async function listarDoacoes(filtro = {}) {
-  let doacoes = USAR_MOCK ? await mock.obterDoacoesBrutas() : await http('/doacoes');
+export async function inativarAnimal(id) {
+  return http(`/animais/${id}/status`, {
+    method: 'PATCH',
+    body: JSON.stringify({ status: 'INATIVO' })
+  });
+}
 
+export async function reativarAnimal(id) {
+  return http(`/animais/${id}/status`, {
+    method: 'PATCH',
+    body: JSON.stringify({ status: 'ATIVO' })
+  });
+}
+
+/* ===== Doações ===== */
+
+export async function listarDoacoes(filtro = {}) {
+  let doacoes = await http('/doacoes');
   doacoes = [...doacoes].sort((a, b) => new Date(b.data) - new Date(a.data));
   if (filtro.animalId != null) {
     doacoes = doacoes.filter((d) => mesmoId(d.animalId, filtro.animalId));
@@ -115,20 +172,22 @@ export async function listarDoacoes(filtro = {}) {
   return doacoes;
 }
 
-export async function criarDoacao(dados) {
-  const payload = { ...dados };
-
-  if (USAR_MOCK) {
-    const doacao = { id: `doacao-${Date.now()}`, data: new Date().toISOString(), ...payload };
-    return mock.inserirDoacao(doacao);
-  }
-
-  return http('/doacoes', { method: 'POST', body: JSON.stringify(payload) });
+export async function listarMinhasDoacoes() {
+  const doacoes = await http('/doacoes/minhas');
+  return [...doacoes].sort((a, b) => new Date(b.data) - new Date(a.data));
 }
+
+export async function criarDoacao({ animalId, valor }) {
+  return http('/doacoes', {
+    method: 'POST',
+    body: JSON.stringify({ animalId, valor })
+  });
+}
+
+/* ===== Apadrinhamentos ===== */
 
 export async function listarAfilhados(padrinhoId) {
   if (padrinhoId == null) return [];
-
   const animais = await listarAnimais();
   return animais.filter((animal) =>
     (animal.padrinhoIds || []).some((id) => mesmoId(id, padrinhoId))
@@ -136,10 +195,6 @@ export async function listarAfilhados(padrinhoId) {
 }
 
 export async function apadrinharAnimal(animalId, padrinhoId) {
-  if (USAR_MOCK) {
-    throw new Error('O apadrinhamento está disponível apenas com a API real.');
-  }
-
   return http(`/animais/${animalId}/padrinhos`, {
     method: 'POST',
     body: JSON.stringify({ usuarioId: padrinhoId })
@@ -147,35 +202,10 @@ export async function apadrinharAnimal(animalId, padrinhoId) {
 }
 
 export async function desapadrinharAnimal(animalId, padrinhoId) {
-  if (USAR_MOCK) {
-    throw new Error('O apadrinhamento está disponível apenas com a API real.');
-  }
-
   return http(`/animais/${animalId}/padrinhos/${padrinhoId}`, { method: 'DELETE' });
 }
 
-export async function atualizarAnimal(id, dados) {
-  return USAR_MOCK
-    ? mock.atualizarAnimal(id, dados)
-    : http(`/animais/${id}`, { method: 'PUT', body: JSON.stringify(dados) });
-}
-
-export async function reativarAnimal(id) {
-  return USAR_MOCK
-    ? mock.alterarStatusAnimal(id, 'ATIVO')
-    : http(`/animais/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status: 'ATIVO' }) });
-}
-
-export async function obterPadrinhoId() {
-  const usuarios = await getUsuarios();
-  // TODO (grupo): usar o doador logado quando houver login.
-  return usuarios?.padrinhoAtual?.id ?? 'padrinho-1';
-}
-
 export async function listarAssinaturas(padrinhoId) {
-  if (USAR_MOCK) return mock.obterAssinaturas(padrinhoId);
-
-  // TODO (grupo): trocar por um endpoint que devolva valor mensal, próxima cobrança e situação reais.
   const afilhados = await listarAfilhados(padrinhoId);
   return afilhados.map((animal) => ({
     id: `ass-${animal.id}-${padrinhoId}`,
@@ -188,12 +218,10 @@ export async function listarAssinaturas(padrinhoId) {
   }));
 }
 
-export async function iniciarApadrinhamento({ animalId, padrinhoId, valor }) {
-  if (USAR_MOCK) return mock.criarAssinatura({ animalId, padrinhoId, valor });
+export async function iniciarApadrinhamento({ animalId, padrinhoId }) {
   return apadrinharAnimal(animalId, padrinhoId);
 }
 
 export async function cancelarApadrinhamento(assinatura) {
-  if (USAR_MOCK) return mock.cancelarAssinatura(assinatura.id);
   return desapadrinharAnimal(assinatura.animalId, assinatura.padrinhoId);
 }

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useAuth } from '../contexts/AuthContext.jsx';
 import * as api from '../lib/api.js';
 import { fmtMoeda, srcFoto } from '../utils.js';
 import ConfirmarModal from './ConfirmarModal.jsx';
@@ -23,19 +24,24 @@ function situacao(item) {
 
 export default function AbaApadrinhamentos() {
   const toast = useToast();
+  const { usuario } = useAuth();
   const [itens, setItens] = useState(null);
   const [erro, setErro] = useState('');
   const [cancelando, setCancelando] = useState(null);
 
   const carregar = useCallback(async () => {
-    const padrinhoId = await api.obterPadrinhoId();
+    const padrinhoId = usuario?.id;
+    if (padrinhoId == null) {
+      setItens([]);
+      return;
+    }
     const [assinaturas, animais] = await Promise.all([
       api.listarAssinaturas(padrinhoId),
       api.listarAnimais()
     ]);
     const mapa = new Map(animais.map((animal) => [String(animal.id), animal]));
     setItens(assinaturas.map((item) => ({ ...item, animal: mapa.get(String(item.animalId)) || null })));
-  }, []);
+  }, [usuario?.id]);
 
   useEffect(() => {
     carregar().catch((e) => setErro(e.message));

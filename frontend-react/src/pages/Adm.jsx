@@ -1,7 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Navigate } from 'react-router-dom';
 import * as api from '../lib/api.js';
-import { getPerfil } from '../lib/state.js';
 import AnimalCard from '../components/AnimalCard.jsx';
 import ConfirmarModal from '../components/ConfirmarModal.jsx';
 import EditarAnimalModal from '../components/EditarAnimalModal.jsx';
@@ -317,8 +315,6 @@ export default function Adm() {
   useEffect(() => {
     carregar().catch((e) => setErro(e.message));
   }, [carregar]);
-
-  if (getPerfil() !== 'ADM') return <Navigate to="/" replace />;
 
   if (erro) {
     return (

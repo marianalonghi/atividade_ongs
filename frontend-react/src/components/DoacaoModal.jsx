@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useAuth } from '../contexts/AuthContext.jsx';
 import * as api from '../lib/api.js';
 import { fmtMoeda } from '../utils.js';
 import Modal from './Modal.jsx';
@@ -29,8 +30,8 @@ function validadeOk(texto) {
 
 export default function DoacaoModal({ animal, ong, onFechar, onConcluir }) {
   const toast = useToast();
+  const { usuario } = useAuth();
   const [valor, setValor] = useState('');
-  const [doadorNome, setDoadorNome] = useState('');
   const [modalidade, setModalidade] = useState('AVULSA');
   const [formaEscolhida, setFormaEscolhida] = useState('PIX');
   const [titular, setTitular] = useState('');
@@ -80,21 +81,18 @@ export default function DoacaoModal({ animal, ong, onFechar, onConcluir }) {
 
     setEnviando(true);
     try {
-      // Os dados do cartão NÃO são enviados nem salvos: só a modalidade e a forma.
+      // A identidade do doador vem do token JWT no back-end.
       await api.criarDoacao({
         animalId: animal.id,
-        perfil: 'USUARIO',
-        padrinhoId: null,
-        doadorNome: doadorNome.trim() || 'Doador anônimo',
-        valor: numero,
-        // TODO (grupo): o back-end precisa aceitar modalidade (AVULSA ou PADRINHO) e formaPagamento (PIX ou CARTAO).
-        modalidade,
-        formaPagamento: forma
+        valor: numero
       });
       toast(`Doação de ${fmtMoeda(numero)} registrada. Obrigado!`);
-            if (modalidade === 'PADRINHO') {
-        const padrinhoId = await api.obterPadrinhoId();
-        await api.iniciarApadrinhamento({ animalId: animal.id, padrinhoId, valor: numero });
+      if (modalidade === 'PADRINHO' && usuario?.id != null) {
+        try {
+          await api.iniciarApadrinhamento({ animalId: animal.id, padrinhoId: usuario.id, valor: numero });
+        } catch {
+          /* caso o perfil ainda não tenha permissão de apadrinhamento direto, mantém a doação registrada */
+        }
       }
       if (onConcluir) await onConcluir();
       onFechar();
@@ -136,9 +134,9 @@ export default function DoacaoModal({ animal, ong, onFechar, onConcluir }) {
           <label className="field">
             <span>Doador</span>
             <input
-              value={doadorNome}
-              onChange={(evento) => setDoadorNome(evento.target.value)}
-              placeholder="Doador anônimo"
+              value={usuario?.nome || ''}
+              readOnly
+              disabled
             />
           </label>
 

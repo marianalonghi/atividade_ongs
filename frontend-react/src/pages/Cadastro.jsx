@@ -1,11 +1,21 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import CamposEndereco from '../components/CamposEndereco.jsx';
 import Modal from '../components/Modal.jsx';
+import { useToast } from '../components/Toast.jsx';
+import { useAuth } from '../contexts/AuthContext.jsx';
+import { rotaDoPerfil } from '../lib/state.js';
 
 export default function Cadastro() {
   const navigate = useNavigate();
-  const [tipoPerfil, setTipoPerfil] = useState('');
+  const toast = useToast();
+  const { estaAutenticado, perfil, carregando, registrar } = useAuth();
+  const [tipoPerfil, setTipoPerfil] = useState('DOADOR');
+  const [nome, setNome] = useState('');
+  const [documento, setDocumento] = useState('');
+  const [email, setEmail] = useState('');
+  const [telefone, setTelefone] = useState('');
+  const [senha, setSenha] = useState('');
   const [endereco, setEndereco] = useState({
     cep: '',
     rua: '',
@@ -14,17 +24,60 @@ export default function Cadastro() {
     cidade: '',
     uf: ''
   });
-  const [sucesso, setSucesso] = useState(false);
+  const [erro, setErro] = useState('');
+  const [enviando, setEnviando] = useState(false);
+  const [usuarioCriado, setUsuarioCriado] = useState(null);
 
-  function enviar(evento) {
+  if (carregando) {
+    return <div className="loading">Verificando sessão…</div>;
+  }
+
+  if (estaAutenticado && !usuarioCriado) {
+    return <Navigate to={rotaDoPerfil(perfil)} replace />;
+  }
+
+  async function enviar(evento) {
     evento.preventDefault();
-    // TODO (grupo): enviar os dados (inclusive o endereço) ao back-end e só então mostrar o sucesso.
-    setSucesso(true);
+    setErro('');
+
+    const nomeLimpo = nome.trim();
+    const emailLimpo = email.trim();
+
+    if (!nomeLimpo) {
+      setErro('O nome é obrigatório.');
+      return;
+    }
+    if (!emailLimpo) {
+      setErro('O e-mail é obrigatório.');
+      return;
+    }
+    if (senha.length < 8) {
+      setErro('A senha deve ter pelo menos 8 caracteres.');
+      return;
+    }
+
+    setEnviando(true);
+    try {
+      const criado = await registrar({
+        nome: nomeLimpo,
+        email: emailLimpo,
+        senha,
+        telefone: telefone.trim() || null
+      });
+      toast('Conta criada com sucesso!');
+      setUsuarioCriado(criado);
+    } catch (e) {
+      const mensagem = e.message || 'Não foi possível concluir o cadastro.';
+      setErro(mensagem);
+      toast(mensagem, 'erro');
+      setEnviando(false);
+    }
   }
 
   function concluir() {
-    setSucesso(false);
-    navigate('/login');
+    const destino = rotaDoPerfil(usuarioCriado?.perfil);
+    setUsuarioCriado(null);
+    navigate(destino, { replace: true });
   }
 
   return (
@@ -40,17 +93,64 @@ export default function Cadastro() {
             value={tipoPerfil}
             onChange={(evento) => setTipoPerfil(evento.target.value)}
           >
-            <option value="">Selecione</option>
-            <option value="PROTETOR">ONG/Protetor/Tutor (para anunciar animais que precisam de ajuda)</option>
             <option value="DOADOR">Doador</option>
+            <option value="PROTETOR">ONG/Protetor/Tutor (para anunciar animais que precisam de ajuda)</option>
           </select>
         </label>
-        <label className="field"><span>Nome completo</span><input name="nome" /></label>
-        <label className="field"><span>CPF ou CNPJ</span><input name="documento" /></label>
-        <label className="field"><span>E-mail</span><input name="email" type="email" /></label>
         <label className="field">
-          <span>Senha</span>
-          <input name="senha" type="password" autoComplete="new-password" />
+          <span>Nome completo</span>
+          <input
+            name="nome"
+            required
+            maxLength={120}
+            value={nome}
+            onChange={(e) => setNome(e.target.value)}
+          />
+        </label>
+        <label className="field">
+          <span>CPF ou CNPJ</span>
+          <input
+            name="documento"
+            value={documento}
+            onChange={(e) => setDocumento(e.target.value)}
+          />
+        </label>
+        <label className="field">
+          <span>E-mail</span>
+          <input
+            name="email"
+            type="email"
+            required
+            maxLength={160}
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+        </label>
+        <label className="field">
+          <span>Telefone</span>
+          <input
+            name="telefone"
+            type="tel"
+            maxLength={30}
+            autoComplete="tel"
+            placeholder="(11) 99999-0000"
+            value={telefone}
+            onChange={(e) => setTelefone(e.target.value)}
+          />
+        </label>
+        <label className="field full">
+          <span>Senha (mínimo 8 caracteres)</span>
+          <input
+            name="senha"
+            type="password"
+            required
+            minLength={8}
+            maxLength={72}
+            autoComplete="new-password"
+            value={senha}
+            onChange={(e) => setSenha(e.target.value)}
+          />
         </label>
 
         <CamposEndereco valor={endereco} onChange={setEndereco} />
@@ -75,18 +175,23 @@ export default function Cadastro() {
           </>
         )}
 
+        {erro && <p className="hint full" role="alert">{erro}</p>}
+
         <div className="form-actions">
-          <button className="btn btn-primary" type="submit">Enviar</button>
+          <button className="btn btn-primary" type="submit" disabled={enviando}>
+            {enviando ? 'Cadastrando...' : 'Criar conta'}
+          </button>
+          <Link className="btn btn-ghost" to="/login">Já tenho conta</Link>
         </div>
       </form>
 
-      <p className="hint">Demonstração visual: os dados digitados não são salvos.</p>
-
-      {sucesso && (
-        <Modal titulo="Cadastro realizado." onFechar={concluir}>
-          <p className="muted">Demonstração visual: nenhum dado foi salvo.</p>
+      {usuarioCriado && (
+        <Modal titulo="Cadastro realizado" onFechar={concluir}>
+          <p className="muted">
+            Sua conta foi criada com sucesso, <strong>{usuarioCriado.nome}</strong>! Você já está conectado(a).
+          </p>
           <div className="modal-actions">
-            <button className="btn btn-primary" type="button" onClick={concluir}>OK</button>
+            <button className="btn btn-primary" type="button" onClick={concluir}>Continuar</button>
           </div>
         </Modal>
       )}

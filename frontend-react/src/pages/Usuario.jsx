@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Navigate } from 'react-router-dom';
 import * as api from '../lib/api.js';
-import { getPerfil } from '../lib/state.js';
+import { useAuth } from '../contexts/AuthContext.jsx';
 import AbaApadrinhamentos from '../components/AbaApadrinhamentos.jsx';
 import AnimalCard from '../components/AnimalCard.jsx';
 import DetalhesAnimal from '../components/DetalhesAnimal.jsx';
@@ -33,6 +32,7 @@ function rotuloForma(doacao) {
 }
 
 export default function Usuario() {
+  const { usuario } = useAuth();
   const [aba, setAba] = useState('animais');
   const [dados, setDados] = useState(null);
   const [erro, setErro] = useState('');
@@ -49,7 +49,7 @@ export default function Usuario() {
     const [ong, todos, doacoes] = await Promise.all([
       api.getOng(),
       api.listarAnimais(),
-      api.listarDoacoes()
+      api.listarMinhasDoacoes()
     ]);
     setDados({ ong, todos, doacoes });
   }, []);
@@ -84,8 +84,6 @@ export default function Usuario() {
     [ativos, busca, ordem, urgentes, especie, ongSelecionada]
   );
 
-  if (getPerfil() !== 'USUARIO') return <Navigate to="/" replace />;
-
   if (erro) {
     return (
       <div className="empty-state">
@@ -99,7 +97,6 @@ export default function Usuario() {
 
   const { ong, todos, doacoes } = dados;
   const mapaAnimais = new Map(todos.map((animal) => [String(animal.id), animal]));
-  // TODO (grupo): filtrar pelas doações do doador logado (hoje não há login).
   const minhas = doacoes.filter((doacao) => doacao.status !== 'CANCELADA' && ehAvulsa(doacao));
   const totalDoado = minhas.reduce((soma, doacao) => soma + Number(doacao.valor || 0), 0);
 
@@ -120,7 +117,7 @@ export default function Usuario() {
     <>
       <div className="page-head">
         <div>
-          <h1>Doador</h1>
+          <h1>{usuario?.nome ? `Olá, ${usuario.nome}` : 'Doador'}</h1>
           <p className="muted">{SUBTITULOS[aba]}</p>
         </div>
       </div>
@@ -275,8 +272,7 @@ export default function Usuario() {
           )}
 
           <p className="hint small">
-            Os apadrinhamentos (doações mensais) aparecem na aba Meus apadrinhamentos. Demonstração: sem login,
-            aparecem todas as doações avulsas dos dados de exemplo.
+            Os apadrinhamentos (doações mensais) aparecem na aba Meus apadrinhamentos.
           </p>
         </section>
       )}
