@@ -241,6 +241,61 @@ function AbaDoacoes({ doacoes, animais }) {
 
 
 
+function PerfilOng({ ong, onSalvar }) {
+  const [form, setForm] = useState({
+    nome: ong.nome || '',
+    telefone: ong.telefone || '',
+    descricao: ong.descricao || '',
+    chavePix: ong.chavePix || '',
+    tipoChavePix: ong.tipoChavePix || TIPOS_PIX[0],
+    endereco: ong.endereco || ''
+  });
+
+  const mudar = (campo) => (evento) =>
+    setForm((atual) => ({ ...atual, [campo]: evento.target.value }));
+
+  function enviar(evento) {
+    evento.preventDefault();
+    onSalvar(form);
+  }
+
+  return (
+    <form className="card form" onSubmit={enviar}>
+      <div className="form-grid">
+        <label className="field">
+          <span>Nome (ONG, protetor ou pessoa)</span>
+          <input required value={form.nome} onChange={mudar('nome')} />
+        </label>
+        <label className="field">
+          <span>Telefone</span>
+          <input value={form.telefone} onChange={mudar('telefone')} />
+        </label>
+        <label className="field full">
+          <span>Descrição</span>
+          <textarea value={form.descricao} onChange={mudar('descricao')} />
+        </label>
+        <label className="field">
+          <span>Chave PIX</span>
+          <input required value={form.chavePix} onChange={mudar('chavePix')} />
+        </label>
+        <label className="field">
+          <span>Tipo de chave PIX</span>
+          <select value={form.tipoChavePix} onChange={mudar('tipoChavePix')}>
+            {TIPOS_PIX.map((tipo) => <option key={tipo}>{tipo}</option>)}
+          </select>
+        </label>
+        <label className="field full">
+          <span>Endereço</span>
+          <input value={form.endereco} onChange={mudar('endereco')} />
+        </label>
+      </div>
+      <div className="form-actions">
+        <button className="btn btn-primary" type="submit">Salvar dados da ONG</button>
+      </div>
+    </form>
+  );
+}
+
 export default function Adm() {
   const toast = useToast();
   const [aba, setAba] = useState('animais');
