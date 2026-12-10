@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import * as api from '../lib/api.js';
 import { PERFIS, getPerfil, setPerfil } from '../lib/state.js';
-import { ESPECIES, ESPECIES_PLURAL } from '../constantes.js';
+import { ESPECIES_PLURAL } from '../constantes.js';
+import { especiesAnunciadas } from '../filtros.js';
 import AnimalCard from '../components/AnimalCard.jsx';
 
 const ICONES = {
@@ -25,6 +26,22 @@ function rolarPara(id) {
   document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
 }
 
+// Define o nome exibido nas categorias de espécies.
+function nomeCategoria(especie) {
+  if (especie === 'Todos') return 'Todos';
+
+  // Mantém os plurais já definidos nas constantes.
+  if (ESPECIES_PLURAL[especie]) {
+    return ESPECIES_PLURAL[especie];
+  }
+
+  // Permite exibir novas espécies cadastradas pelas ONGs.
+  const nome = especie.trim();
+  const plural = /[aeiou]$/i.test(nome) ? `${nome}s` : nome;
+
+  return plural.charAt(0).toUpperCase() + plural.slice(1);
+}
+
 export default function Home() {
   const navigate = useNavigate();
   const atual = getPerfil();
@@ -33,15 +50,19 @@ export default function Home() {
 
   useEffect(() => {
     let ativo = true;
+
     api.listarAnimais({ status: 'ATIVO' })
       .then((lista) => {
         if (!ativo) return;
+
         const urgentesPrimeiro = [...lista].sort(
           (a, b) => Number(Boolean(b.urgente)) - Number(Boolean(a.urgente))
         );
+
         setAnimais(urgentesPrimeiro);
       })
       .catch(() => {});
+
     return () => { ativo = false; };
   }, []);
 
@@ -50,8 +71,13 @@ export default function Home() {
     navigate(`/${chave.toLowerCase()}`);
   }
 
-  const especiesAtivas = ESPECIES.filter((e) => animais.some((a) => a.especie === e));
-  const visiveis = filtro === 'Todos' ? animais : animais.filter((a) => a.especie === filtro);
+  // Gera dinamicamente as categorias dos animais ativos.
+  const especiesAtivas = especiesAnunciadas(animais);
+
+  // Filtra os animais pela categoria selecionada.
+  const visiveis = filtro === 'Todos'
+    ? animais
+    : animais.filter((a) => a.especie === filtro);
 
   return (
     <>
@@ -59,15 +85,26 @@ export default function Home() {
         <div>
           <h1>Ajude animais que precisam de tratamento</h1>
           <p>Aqui, ONGs e tutores publicam pedidos de ajuda, dando voz a quem não pode pedir. Escolha uma história e transforme uma vida com a sua doação.</p>
+
           <div className="hero-acoes">
-            <button className="btn btn-light" type="button" onClick={() => rolarPara('aguardando')}>Quero doar</button>
-            <Link className="btn btn-outline-light" to="/login">Publicar pedido de ajuda</Link>
+            <button
+              className="btn btn-light"
+              type="button"
+              onClick={() => rolarPara('aguardando')}
+            >
+              Quero doar
+            </button>
+
+            <Link className="btn btn-outline-light" to="/login">
+              Publicar pedido de ajuda
+            </Link>
           </div>
         </div>
       </section>
 
       <section className="como" id="como-funciona">
         <h2>Como funciona</h2>
+
         <div className="como-grid">
           <article className="como-card">
             <h3>Para doadores</h3>
@@ -77,6 +114,7 @@ export default function Home() {
               <li>Acompanhe o status do tratamento e a meta.</li>
             </ul>
           </article>
+
           <article className="como-card">
             <h3>Para ONGs e tutores</h3>
             <ul>
@@ -91,6 +129,7 @@ export default function Home() {
       {animais.length > 0 && (
         <section className="aguardando" id="aguardando">
           <h2>Aguardando sua ajuda</h2>
+
           <div className="filtro-especies">
             {['Todos', ...especiesAtivas].map((e) => (
               <button
@@ -99,14 +138,17 @@ export default function Home() {
                 className={`chip ${filtro === e ? 'ativo' : ''}`}
                 onClick={() => setFiltro(e)}
               >
-                {e === 'Todos' ? 'Todos' : ESPECIES_PLURAL[e]}
+                {nomeCategoria(e)}
               </button>
             ))}
           </div>
+
           <div className="grid">
             {visiveis.map((animal) => (
               <AnimalCard key={animal.id} animal={animal}>
-                <Link className="btn btn-primary btn-sm" to="/login">Quero ajudar</Link>
+                <Link className="btn btn-primary btn-sm" to="/login">
+                  Quero ajudar
+                </Link>
               </AnimalCard>
             ))}
           </div>
@@ -131,7 +173,10 @@ export default function Home() {
               <span className="perfil-icon">{ICONES[chave]}</span>
               <span className="perfil-nome">{perfil.label}</span>
               <span className="perfil-desc">{perfil.descricao}</span>
-              <span className="perfil-cta">{atual === chave ? 'Continuar' : 'Entrar'} →</span>
+
+              <span className="perfil-cta">
+                {atual === chave ? 'Continuar' : 'Entrar'} →
+              </span>
             </button>
           ))}
       </div>
