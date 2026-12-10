@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import * as api from '../lib/api.js';
 import { getPerfil } from '../lib/state.js';
+import AbaApadrinhamentos from '../components/AbaApadrinhamentos.jsx';
 import AnimalCard from '../components/AnimalCard.jsx';
 import DetalhesAnimal from '../components/DetalhesAnimal.jsx';
 import DoacaoModal from '../components/DoacaoModal.jsx';
@@ -9,11 +10,26 @@ import Modal from '../components/Modal.jsx';
 import { fmtData, fmtMoeda } from '../utils.js';
 import { especiesAnunciadas, filtrarEOrdenar } from '../filtros.js';
 
-function rotuloModalidade(doacao) {
-  if (doacao.modalidade === 'PADRINHO') return 'Padrinho';
-  if (doacao.modalidade === 'AVULSA') return 'Doação avulsa';
+const ROTULOS_ABA = {
+  animais: 'Animais para ajudar',
+  doacoes: 'Minhas doações',
+  apadrinhamentos: 'Meus apadrinhamentos'
+};
+
+const SUBTITULOS = {
+  animais: 'Escolha um animal e faça sua doação via PIX.',
+  doacoes: 'Acompanhe aqui suas doações avulsas.',
+  apadrinhamentos: 'Acompanhe os animais que você apadrinha.'
+};
+
+function ehAvulsa(doacao) {
+  if (doacao.modalidade) return doacao.modalidade === 'AVULSA';
   // Dados antigos: deduz pelo perfil da doação.
-  return doacao.perfil === 'PADRINHO' ? 'Padrinho' : 'Doação avulsa';
+  return doacao.perfil !== 'PADRINHO';
+}
+
+function rotuloForma(doacao) {
+  return doacao.formaPagamento === 'CARTAO' ? 'Cartão de crédito' : 'Pix';
 }
 
 export default function Usuario() {
@@ -84,7 +100,7 @@ export default function Usuario() {
   const { ong, todos, doacoes } = dados;
   const mapaAnimais = new Map(todos.map((animal) => [String(animal.id), animal]));
   // TODO (grupo): filtrar pelas doações do doador logado (hoje não há login).
-  const minhas = doacoes.filter((doacao) => doacao.status !== 'CANCELADA');
+  const minhas = doacoes.filter((doacao) => doacao.status !== 'CANCELADA' && ehAvulsa(doacao));
   const totalDoado = minhas.reduce((soma, doacao) => soma + Number(doacao.valor || 0), 0);
 
   function limparFiltros() {
@@ -105,29 +121,21 @@ export default function Usuario() {
       <div className="page-head">
         <div>
           <h1>Doador</h1>
-          <p className="muted">
-            {aba === 'animais'
-              ? 'Escolha um animal e faça sua doação via PIX.'
-              : 'Acompanhe aqui suas doações.'}
-          </p>
+          <p className="muted">{SUBTITULOS[aba]}</p>
         </div>
       </div>
 
       <nav className="tabs">
-        <button
-          className={`tab ${aba === 'animais' ? 'active' : ''}`}
-          type="button"
-          onClick={() => setAba('animais')}
-        >
-          Animais para ajudar
-        </button>
-        <button
-          className={`tab ${aba === 'doacoes' ? 'active' : ''}`}
-          type="button"
-          onClick={() => setAba('doacoes')}
-        >
-          Minhas doações
-        </button>
+        {Object.entries(ROTULOS_ABA).map(([chave, rotulo]) => (
+          <button
+            key={chave}
+            className={`tab ${aba === chave ? 'active' : ''}`}
+            type="button"
+            onClick={() => setAba(chave)}
+          >
+            {rotulo}
+          </button>
+        ))}
       </nav>
 
       {aba === 'animais' && (
@@ -224,100 +232,3 @@ export default function Usuario() {
               <div className="stat-label">Total doado (R$)</div>
               <div className="stat-value">{fmtMoeda(totalDoado)}</div>
             </div>
-            <div className="stat">
-              <div className="stat-label">Doações</div>
-              <div className="stat-value">{minhas.length}</div>
-            </div>
-          </div>
-
-          {minhas.length > 0 ? (
-            <div className="card table-wrap">
-              <table className="table">
-                <thead>
-                  <tr>
-                    <th>Data</th>
-                    <th>Cód</th>
-                    <th>Animal</th>
-                    <th>Campanha</th>
-                    <th>Valor (R$)</th>
-                    <th>Modalidade</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {minhas.map((doacao) => {
-                    const animal = mapaAnimais.get(String(doacao.animalId));
-                    return (
-                      <tr key={doacao.id}>
-                        <td>{fmtData(doacao.data)}</td>
-                        <td>{doacao.id}</td>
-                        <td>{animal?.nome || '—'}</td>
-                        <td>{animal?.campanha || '—'}</td>
-                        <td className="valor">{fmtMoeda(doacao.valor)}</td>
-                        <td><span className="badge badge-ok">{rotuloModalidade(doacao)}</span></td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <div className="empty-state">
-              <p>Você ainda não fez nenhuma doação.</p>
-            </div>
-          )}
-
-          <p className="hint small">
-            Demonstração: sem login, aparecem todas as doações dos dados de exemplo.
-          </p>
-        </section>
-      )}
-
-      {buscandoOng && (
-        <Modal titulo="Buscar por ONG/Tutor" onFechar={() => setBuscandoOng(false)}>
-          {ongsComAnuncios.length > 0 ? (
-            <div style={{ display: 'grid', gap: '0.5rem' }}>
-              <button className="btn btn-ghost" type="button" onClick={() => escolherOng('')}>
-                Todas as ONGs e tutores
-              </button>
-              {ongsComAnuncios.map((item) => (
-                <button
-                  key={item.nome}
-                  className="btn btn-ghost"
-                  type="button"
-                  onClick={() => escolherOng(item.nome)}
-                >
-                  {item.nome} · {item.total} {item.total === 1 ? 'animal' : 'animais'}
-                </button>
-              ))}
-            </div>
-          ) : (
-            <div className="empty-state">
-              <p>Nenhuma ONG ou tutor com anúncios publicados.</p>
-            </div>
-          )}
-        </Modal>
-      )}
-
-      {detalhes && (
-        <DetalhesAnimal
-          animal={detalhes}
-          ong={ong}
-          onFechar={() => setDetalhes(null)}
-          onDoar={() => {
-            setDoando(detalhes);
-            setDetalhes(null);
-          }}
-        />
-      )}
-
-      {doando && (
-        <DoacaoModal
-          animal={doando}
-          ong={ong}
-          onFechar={() => setDoando(null)}
-          onConcluir={carregar}
-        />
-      )}
-    </>
-  );
-}
