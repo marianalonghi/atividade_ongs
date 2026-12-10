@@ -10,6 +10,7 @@ import Modal from '../components/Modal.jsx';
 import TabelaDoacoes from '../components/TabelaDoacoes.jsx';
 import { useToast } from '../components/Toast.jsx';
 import { fmtMoeda } from '../utils.js';
+import { especiesAnunciadas, filtrarEOrdenar } from '../filtros.js';
 
 const ROTULOS_ABA = {
   animais: 'Animais',
@@ -37,31 +38,21 @@ function AbaAnimais({ animais, onVerDoacoes, onEditar, onInativar, onReativar })
   const [ordem, setOrdem] = useState('padrao');
   const [status, setStatus] = useState('todos');
   const [urgentes, setUrgentes] = useState(false);
+  const [especie, setEspecie] = useState('');
 
-  const visiveis = useMemo(() => {
-    const termo = normalizar(busca);
-    let lista = animais.filter((animal) => {
-      if (status !== 'todos' && animal.status !== status) return false;
-      if (urgentes && !animal.urgente) return false;
-      if (!termo) return true;
-      return normalizar(`${animal.nome} ${animal.descricao} ${animal.ongNome || ''}`).includes(termo);
-    });
+  const especies = useMemo(() => especiesAnunciadas(animais), [animais]);
 
-    if (ordem === 'nome') {
-      lista = [...lista].sort((a, b) => String(a.nome).localeCompare(String(b.nome), 'pt-BR'));
-    } else if (ordem === 'menor') {
-      lista = [...lista].sort((a, b) => (a.percentual ?? 0) - (b.percentual ?? 0));
-    } else if (ordem === 'meta') {
-      lista = [...lista].sort((a, b) => (b.meta ?? 0) - (a.meta ?? 0));
-    }
-    return lista;
-  }, [animais, busca, ordem, status, urgentes]);
+  const visiveis = useMemo(
+    () => filtrarEOrdenar(animais, { busca, ordem, urgentes, especie, status }),
+    [animais, busca, ordem, status, urgentes, especie]
+  );
 
   function limpar() {
     setBusca('');
     setOrdem('padrao');
     setStatus('todos');
     setUrgentes(false);
+    setEspecie('');
   }
 
   if (!animais.length) {
@@ -76,10 +67,10 @@ function AbaAnimais({ animais, onVerDoacoes, onEditar, onInativar, onReativar })
     <>
       <div className="filtros">
         <label className="field">
-          <span>Buscar</span>
+          <span>Buscar por nome</span>
           <input
             type="search"
-            placeholder="Nome, descrição ou campanha"
+            placeholder="Nome do animal"
             value={busca}
             onChange={(evento) => setBusca(evento.target.value)}
           />
@@ -91,6 +82,9 @@ function AbaAnimais({ animais, onVerDoacoes, onEditar, onInativar, onReativar })
             <option value="nome">Nome (A–Z)</option>
             <option value="menor">Menos arrecadado primeiro</option>
             <option value="meta">Maior meta</option>
+         <option value="urgentes">Casos urgentes</option>
+         <option value="recentes">Anúncios mais recentes</option>
+         <option value="antigos">Anúncios mais antigos</option>
           </select>
         </label>
         <label className="field">
@@ -99,6 +93,13 @@ function AbaAnimais({ animais, onVerDoacoes, onEditar, onInativar, onReativar })
             <option value="todos">Todos</option>
             <option value="ATIVO">Ativos</option>
             <option value="INATIVO">Inativos</option>
+          </select>
+        </label>
+        <label className="field">
+          <span>Espécie</span>
+          <select value={especie} onChange={(evento) => setEspecie(evento.target.value)}>
+            <option value="">Todas</option>
+            {especies.map((e) => <option key={e} value={e}>{e}</option>)}
           </select>
         </label>
         <label className="filtro-check">

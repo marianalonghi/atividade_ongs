@@ -5,14 +5,9 @@ import { getPerfil } from '../lib/state.js';
 import AnimalCard from '../components/AnimalCard.jsx';
 import DetalhesAnimal from '../components/DetalhesAnimal.jsx';
 import DoacaoModal from '../components/DoacaoModal.jsx';
+import Modal from '../components/Modal.jsx';
 import { fmtData, fmtMoeda } from '../utils.js';
-
-function normalizar(texto) {
-  return String(texto ?? '')
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '');
-}
+import { especiesAnunciadas, filtrarEOrdenar } from '../filtros.js';
 
 function rotuloModalidade(doacao) {
   if (doacao.modalidade === 'PADRINHO') return 'Padrinho';
@@ -28,6 +23,9 @@ export default function Usuario() {
   const [busca, setBusca] = useState('');
   const [ordem, setOrdem] = useState('padrao');
   const [urgentes, setUrgentes] = useState(false);
+  const [especie, setEspecie] = useState('');
+  const [ongSelecionada, setOngSelecionada] = useState('');
+  const [buscandoOng, setBuscandoOng] = useState(false);
   const [detalhes, setDetalhes] = useState(null);
   const [doando, setDoando] = useState(null);
 
@@ -49,23 +47,26 @@ export default function Usuario() {
     [dados]
   );
 
-  const visiveis = useMemo(() => {
-    const termo = normalizar(busca);
-    let lista = ativos.filter((animal) => {
-      if (urgentes && !animal.urgente) return false;
-      if (!termo) return true;
-      return normalizar(`${animal.nome} ${animal.descricao} ${animal.ongNome || ''}`).includes(termo);
-    });
+  const especies = useMemo(() => especiesAnunciadas(ativos), [ativos]);
 
-    if (ordem === 'nome') {
-      lista = [...lista].sort((a, b) => String(a.nome).localeCompare(String(b.nome), 'pt-BR'));
-    } else if (ordem === 'menor') {
-      lista = [...lista].sort((a, b) => (a.percentual ?? 0) - (b.percentual ?? 0));
-    } else if (ordem === 'meta') {
-      lista = [...lista].sort((a, b) => (b.meta ?? 0) - (a.meta ?? 0));
-    }
-    return lista;
-  }, [ativos, busca, ordem, urgentes]);
+  const ongsComAnuncios = useMemo(() => {
+    const contagem = new Map();
+    ativos.forEach((animal) => {
+      if (!animal.ongNome) return;
+      contagem.set(animal.ongNome, (contagem.get(animal.ongNome) || 0) + 1);
+    });
+    return [...contagem.entries()]
+      .map(([nome, total]) => ({ nome, total }))
+      .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  }, [ativos]);
+
+  const visiveis = useMemo(
+    () =>
+      filtrarEOrdenar(ativos, { busca, ordem, urgentes, especie }).filter(
+        (animal) => !ongSelecionada || animal.ongNome === ongSelecionada
+      ),
+    [ativos, busca, ordem, urgentes, especie, ongSelecionada]
+  );
 
   if (getPerfil() !== 'USUARIO') return <Navigate to="/" replace />;
 
@@ -90,6 +91,13 @@ export default function Usuario() {
     setBusca('');
     setOrdem('padrao');
     setUrgentes(false);
+    setEspecie('');
+    setOngSelecionada('');
+  }
+
+  function escolherOng(nome) {
+    setOngSelecionada(nome);
+    setBuscandoOng(false);
   }
 
   return (
@@ -126,10 +134,10 @@ export default function Usuario() {
         <section>
           <div className="filtros">
             <label className="field">
-              <span>Buscar</span>
+              <span>Buscar por nome</span>
               <input
                 type="search"
-                placeholder="Nome, descrição ou campanha"
+                placeholder="Nome do animal"
                 value={busca}
                 onChange={(evento) => setBusca(evento.target.value)}
               />
@@ -141,6 +149,16 @@ export default function Usuario() {
                 <option value="nome">Nome (A–Z)</option>
                 <option value="menor">Menos arrecadado primeiro</option>
                 <option value="meta">Maior meta</option>
+                <option value="urgentes">Casos urgentes</option>
+                <option value="recentes">Anúncios mais recentes</option>
+                <option value="antigos">Anúncios mais antigos</option>
+              </select>
+            </label>
+            <label className="field">
+              <span>Espécie</span>
+              <select value={especie} onChange={(evento) => setEspecie(evento.target.value)}>
+                <option value="">Todas</option>
+                {especies.map((e) => <option key={e} value={e}>{e}</option>)}
               </select>
             </label>
             <label className="filtro-check">
@@ -151,10 +169,22 @@ export default function Usuario() {
               />
               Só casos urgentes
             </label>
+            <button className="btn btn-ghost btn-sm" type="button" onClick={() => setBuscandoOng(true)}>
+              Buscar por ONG/Tutor
+            </button>
             <button className="btn btn-ghost btn-sm" type="button" onClick={limparFiltros}>
               Limpar filtros
             </button>
           </div>
+
+          {ongSelecionada && (
+            <p className="muted">
+              Mostrando animais de <strong>{ongSelecionada}</strong>{' '}
+              <button className="btn btn-ghost btn-sm" type="button" onClick={() => setOngSelecionada('')}>
+                Remover filtro
+              </button>
+            </p>
+          )}
 
           <p className="muted">
             {visiveis.length
@@ -240,6 +270,32 @@ export default function Usuario() {
             Demonstração: sem login, aparecem todas as doações dos dados de exemplo.
           </p>
         </section>
+      )}
+
+      {buscandoOng && (
+        <Modal titulo="Buscar por ONG/Tutor" onFechar={() => setBuscandoOng(false)}>
+          {ongsComAnuncios.length > 0 ? (
+            <div style={{ display: 'grid', gap: '0.5rem' }}>
+              <button className="btn btn-ghost" type="button" onClick={() => escolherOng('')}>
+                Todas as ONGs e tutores
+              </button>
+              {ongsComAnuncios.map((item) => (
+                <button
+                  key={item.nome}
+                  className="btn btn-ghost"
+                  type="button"
+                  onClick={() => escolherOng(item.nome)}
+                >
+                  {item.nome} · {item.total} {item.total === 1 ? 'animal' : 'animais'}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="empty-state">
+              <p>Nenhuma ONG ou tutor com anúncios publicados.</p>
+            </div>
+          )}
+        </Modal>
       )}
 
       {detalhes && (
