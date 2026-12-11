@@ -879,7 +879,7 @@ body.modal-aberto {
   text-align: center;
   border-top: 1px solid var(--line);
 }
-/* ===== Central Pets: formato pílula e novos cards ===== */
+/* ===== CentralPets: formato pílula e novos cards ===== */
 
 /* Botões */
 .btn {
@@ -970,7 +970,7 @@ body.modal-aberto {
 .progress > span {
   background: linear-gradient(90deg, var(--primary-dark), var(--primary));
 }
-/* ===== Cabeçalho Central Pets ===== */
+/* ===== Cabeçalho CentralPets ===== */
 .brand {
   font-size: 1.3rem;
   font-weight: 800;
@@ -1534,7 +1534,7 @@ body.modal-aberto {
 }
 .form-actions.full {
   justify-content: flex-end;
-<<<<<<< HEAD
+ HEAD
 }
 .animal-card .badge-urgente {
   background: #d92d20;
@@ -1717,4 +1717,4 @@ body.modal-aberto {
 .field > .btn-adicionar-item {
   align-self: flex-start;
 >>>>>>> origin/feature/react-itens
-}
+}<<<<<<<

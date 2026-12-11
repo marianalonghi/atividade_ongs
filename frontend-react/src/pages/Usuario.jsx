@@ -5,11 +5,8 @@ import AbaApadrinhamentos from '../components/AbaApadrinhamentos.jsx';
 import AnimalCard from '../components/AnimalCard.jsx';
 import DetalhesAnimal from '../components/DetalhesAnimal.jsx';
 import DoacaoModal from '../components/DoacaoModal.jsx';
-(vazio)
 import Modal from '../components/Modal.jsx';
-(vazio)
 import ItensModal from '../components/ItensModal.jsx';
-(vazio)
 import { fmtData, fmtMoeda } from '../utils.js';
 import { especiesAnunciadas, filtrarEOrdenar } from '../filtros.js';
 
