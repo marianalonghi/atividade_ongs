@@ -1608,8 +1608,8 @@ body.modal-aberto {
   padding-left: 1.2rem;
   display: grid;
   gap: 0.5rem;
-=======
-}  
+}
+  
 
 /* ===== Card do animal: descrição em 3 linhas e necessidades ===== */
 .animal-desc {
@@ -1716,5 +1716,31 @@ body.modal-aberto {
 
 .field > .btn-adicionar-item {
   align-self: flex-start;
->>>>>>> origin/feature/react-itens
-}<<<<<<<
+}
+.idade-campo { display: flex; gap: 0.5rem; }
+.idade-campo input { flex: 1; min-width: 0; }
+
+.atualizacoes { margin-top: 2rem; }
+.atualizacoes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.atualizacao-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--primary);
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+}
+.atualizacao-card h3 { margin: 0.4rem 0 0; }
+.atualizacao-topo { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+.atualizacao-selo {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--primary);
+  background: #e6f2ec;
+  border-radius: 999px;
+  padding: 0.15rem 0.6rem;
+}

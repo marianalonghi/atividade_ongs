@@ -16,15 +16,27 @@ function itensIniciais(inicial) {
   return lista.length ? lista : [{ nome: '', status: 'DISPONIVEL' }];
 }
 
+const UNIDADES = { dias: ['dia', 'dias'], meses: ['mês', 'meses'], anos: ['ano', 'anos'] };
+
+function idadeInicial(texto) {
+  const partes = String(texto ?? '').trim().split(' ');
+  if (!/^[0-9]+$/.test(partes[0])) return { numero: '', unidade: 'anos' };
+  const u = (partes[1] || '').toLowerCase();
+  const unidade = u.startsWith('d') ? 'dias' : u.startsWith('m') ? 'meses' : 'anos';
+  return { numero: partes[0], unidade };
+}
+
 export default function FormAnimal({ inicial = null, textoBotao, onSalvar, onCancelar }) {
   const toast = useToast();
   const esp = especieInicial(inicial?.especie);
+  const idadeIni = idadeInicial(inicial?.idade);
   const [form, setForm] = useState({
     nome: inicial?.nome || '',
     especie: esp.escolha,
     outraEspecie: esp.outra,
     genero: inicial?.genero || '',
-    idade: inicial?.idade && inicial.idade !== 'Não informada' ? inicial.idade : '',
+    idadeNumero: idadeIni.numero,
+    idadeUnidade: idadeIni.unidade,
     meta: inicial?.meta ?? '',
     descricao: inicial?.descricao || '',
     necessidades: (inicial?.necessidades || []).join(', '),
@@ -72,7 +84,9 @@ export default function FormAnimal({ inicial = null, textoBotao, onSalvar, onCan
         nome: form.nome.trim(),
         especie,
         genero: form.genero,
-        idade: form.idade.trim() || 'Não informada',
+        idade: form.idadeNumero
+          ? form.idadeNumero + ' ' + UNIDADES[form.idadeUnidade][Number(form.idadeNumero) === 1 ? 0 : 1]
+          : 'Não informada',
         descricao: form.descricao.trim(),
         meta: Number(form.meta),
         necessidades: form.necessidades
@@ -119,7 +133,14 @@ export default function FormAnimal({ inicial = null, textoBotao, onSalvar, onCan
       </label>
       <label className="field">
         <span>Idade</span>
-        <input maxLength={30} placeholder="Ex.: 3 anos" value={form.idade} onChange={mudar('idade')} />
+        <div className="idade-campo">
+          <input type="number" min="0" max="999" placeholder="Ex.: 3" value={form.idadeNumero} onChange={mudar('idadeNumero')} />
+          <select value={form.idadeUnidade} onChange={mudar('idadeUnidade')}>
+            <option value="dias">Dias</option>
+            <option value="meses">Meses</option>
+            <option value="anos">Anos</option>
+          </select>
+        </div>
       </label>
       <label className="field">
         <span>Meta de arrecadação (R$)</span>
